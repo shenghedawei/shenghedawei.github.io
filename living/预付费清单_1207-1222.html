@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>预付费清单 · 2026/12/07–12/22 菲律宾</title>
+<style>
+  :root {
+    --fs-title: 22px;
+    --fs-sub: 13px;
+    --fs-section: 16px;
+    --fs-row: 14px;
+    --fs-detail: 12.5px;
+    --fs-chip: 11.5px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 14px 48px;
+    background: #F0FDFA;
+    color: #134E4A;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { font-size: var(--fs-title); margin: 0 0 4px; color: #134E4A; font-weight: 700; }
+  .sub { font-size: var(--fs-sub); color: #475569; margin-bottom: 14px; }
+
+  .summary {
+    background: #FFFFFF;
+    border: 1px solid #99F6E4;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .progress-text { font-size: var(--fs-row); font-weight: 600; color: #134E4A; }
+  .reset {
+    font-size: var(--fs-detail);
+    color: #0D9488;
+    background: none;
+    border: 1px solid #99F6E4;
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+    min-height: 32px;
+  }
+  .reset:hover { background: #CCFBF1; }
+  .bar {
+    height: 8px;
+    background: #E8F1F4;
+    border-radius: 99px;
+    margin: 10px 0 12px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: #0D9488;
+    border-radius: 99px;
+    transition: width .18s ease;
+  }
+  .totals { display: flex; flex-wrap: wrap; gap: 8px; }
+  .total-chip {
+    font-size: var(--fs-chip);
+    background: #F0FDFA;
+    border: 1px solid #99F6E4;
+    color: #134E4A;
+    border-radius: 8px;
+    padding: 5px 9px;
+  }
+  .total-chip b { color: #EA580C; }
+
+  h2 {
+    font-size: var(--fs-section);
+    color: #0D9488;
+    margin: 24px 0 8px;
+    padding-left: 10px;
+    border-left: 4px solid #0D9488;
+  }
+  h2 .hint { font-size: var(--fs-sub); color: #475569; font-weight: 400; margin-left: 6px; }
+
+  .list {
+    background: #FFFFFF;
+    border: 1px solid #99F6E4;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 14px;
+    border-bottom: 1px solid #E8F1F4;
+    min-height: 46px;
+    touch-action: manipulation;
+  }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: #F7FDFC; }
+  .item input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    margin: 2px 0 0;
+    flex: 0 0 auto;
+    accent-color: #0D9488;
+    cursor: pointer;
+  }
+  .item-body { flex: 1 1 auto; min-width: 0; }
+  .item-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .item-name { font-size: var(--fs-row); color: #134E4A; font-weight: 600; }
+  .amount {
+    font-size: var(--fs-row);
+    color: #EA580C;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .detail {
+    font-size: var(--fs-detail);
+    color: #475569;
+    margin-top: 4px;
+    padding-left: 1px;
+  }
+  .detail b { color: #134E4A; font-weight: 600; }
+  .chip {
+    display: inline-block;
+    font-size: var(--fs-chip);
+    border-radius: 6px;
+    padding: 2px 7px;
+    margin-left: 8px;
+    vertical-align: 1px;
+  }
+  .chip.todo { background: #FEF3C7; color: #92400E; }
+  .chip.done { background: #DCFCE7; color: #166534; }
+  .chip.onsite { background: #E8F1F4; color: #475569; }
+
+  .item.checked { background: #F8FAFA; }
+  .item.checked .item-name { color: #94A3B8; text-decoration: line-through; }
+  .item.checked .amount { color: #94A3B8; }
+  .item.checked .detail { color: #CBD5E1; }
+  .item.checked .detail b { color: #CBD5E1; }
+
+  .note {
+    font-size: var(--fs-detail);
+    color: #475569;
+    background: #FFFFFF;
+    border: 1px solid #99F6E4;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 18px;
+  }
+  .note b { color: #134E4A; }
+  .foot { font-size: var(--fs-sub); color: #475569; margin-top: 20px; text-align: center; }
+
+  @media (max-width: 480px) {
+    body { padding: 16px 10px 40px; }
+    .item { padding: 10px 11px; }
+    .item-name { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar-fill { transition: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<h1>预付费清单</h1>
+<div class="sub">2026/12/07–12/22 · 菲律宾潜水 · 勾选状态存在本机</div>
+
+<div class="summary">
+  <div class="summary-top">
+    <div class="progress-text" id="progress">已处理 0 / 0 项</div>
+    <button class="reset" id="reset" type="button">重置勾选</button>
+  </div>
+  <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+  <div class="totals">
+    <span class="total-chip">潜店定金 3 笔 <b>₱18,900 ≈ ¥2,026</b>（2 笔已付 · 手续费另计）</span>
+    <span class="total-chip">住宿扣款 6 单 <b>≈ ¥2,653</b></span>
+    <span class="total-chip">机票往返 <b>¥2,669</b></span>
+    <span class="total-chip">预付合计 <b>≈ ¥7,418</b></span>
+  </div>
+</div>
+
+<h2>潜店定金 <span class="hint">出发前付 · 锁位</span></h2>
+<div class="list">
+  <div class="item">
+    <input type="checkbox" id="p1">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="p1">Kairos 定金</label><span class="chip done">已付 11/28</span></span><span class="amount">₱4,950 ≈ ¥531</span></div>
+      <div class="detail">11/28 Wise 付 HK$618.91 → BDO，手续费 HK$7.84（另计）</div>
+      <div class="detail">户名 Malapascua Kairos Diver Inc</div>
+      <div class="detail">账号 <b>006048012730</b> · 转账编号 #2522494022</div>
+      <div class="detail">附言 <b>Wei Yang - Diving Dec 9-11</b></div>
+      <div class="detail"><b>12/4 回信确认定金到账 ✅</b> · 12/9–11 套餐已记下（回信只写 12/9–10，待澄清 12/11）</div>
+      <div class="detail">余款 ₱11,550 现场付；多付 ₱25.37 从余款抵 → 实付约 ₱11,524.63</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="p2">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="p2">Amigos 定金</label><span class="chip done">已付 11/28</span></span><span class="amount">₱10,000 ≈ ¥1,072</span></div>
+      <div class="detail">11/28 Wise 付 HK$1,239.62 → PNB，手续费 HK$11.43（另计）</div>
+      <div class="detail">银行转账无 5% 手续费（₱10,500 仅 PayPal/卡支付价）</div>
+      <div class="detail">户名 Dos Amigos Dream Resort and Services Inc</div>
+      <div class="detail">账号 <b>313170003981</b> · 转账编号 #2522598498</div>
+      <div class="detail">附言 <b>Wei Yang - Deposit Dec 12-15</b></div>
+      <div class="detail">12/1 对方已回复：定金到账 + 12/12–14 EFR+Rescue + 12/15 沙丁鱼 7AM + OW 误写更正，全部确认 ✅</div>
+      <div class="detail">中文 eLearning 账号 12/3 已开通 ✅（本人 PADI 邮箱 pektravel@gmail.com，出发前学完理论）</div>
+      <div class="detail">余款 ₱15,500 现场付（₱25,500 − ₱10,000）</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="p3">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="p3">PFD 定金</label><span class="chip done">已付 11/29</span></span><span class="amount">₱3,950 ≈ ¥423</span></div>
+      <div class="detail">11/29 Wise → BPI「Philippine Fun Divers, Inc.」2621001046，手续费 HK$7.12（另计），Wise #2524600808</div>
+      <div class="detail">附言 <b>Wei Yang - Deposit Dec 18-19</b> · 凭证邮件已发 Liza</div>
+      <div class="detail"><b>12/1 对方回信确认到账 + 12/18–19 排期 ✅</b>（总价 ₱11,900，普通空气、不用高氧）</div>
+      <div class="detail">余款 ₱7,950 到店付</div>
+    </div>
+  </div>
+</div>
+
+<h2>住宿扣款 <span class="hint">Agoda 延迟付款 · 出发前自动扣</span></h2>
+<div class="list">
+  <div class="item">
+    <input type="checkbox" id="h1">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="h1">Slam's Garden 3 晚</label><span class="chip done">已订</span></span><span class="amount">¥684</span></div>
+      <div class="detail">妈妈岛 · 订单 1773850073</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="h2">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="h2">Eve's Kiosk 4 晚</label><span class="chip done">已订</span></span><span class="amount">¥669.07</span></div>
+      <div class="detail">墨宝 · 订单 1774002622 · <b>12/5 扣款</b></div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="h3">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="h3">Joaquim's Lodge 1 晚</label><span class="chip done">已订</span></span><span class="amount">¥180</span></div>
+      <div class="detail">奥斯洛布 · 订单 1774005761 · <b>11/29 扣款</b></div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="h4">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="h4">Jade Ocean 1 晚</label><span class="chip done">已订</span></span><span class="amount">¥277</span></div>
+      <div class="detail">锡基霍尔 · 订单 1774011207 · <b>11/30 扣款</b></div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="h5">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="h5">Isis Bungalows 3 晚</label><span class="chip done">已订</span></span><span class="amount">¥786</span></div>
+      <div class="detail">薄荷阿罗娜 · 订单 1797431285 + 1797431284</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="h6">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="h6">Balai Balai 1 晚</label><span class="chip done">已订</span></span><span class="amount">¥57</span></div>
+      <div class="detail">宿务 · 订单 1790473336</div>
+    </div>
+  </div>
+</div>
+
+<h2>机票与船票 <span class="hint">已出票 / 待订</span></h2>
+<div class="list">
+  <div class="item">
+    <input type="checkbox" id="t1">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="t1">机票往返</label><span class="chip done">已出票</span></span><span class="amount">¥2,669</span></div>
+      <div class="detail">国泰电子客票 FVX98B · 12/7 去 · 12/21 回</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="t2">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="t2">12/16 直达船票</label><span class="chip done">已出票</span></span><span class="amount">₱650 ≈ ¥70</span></div>
+      <div class="detail">奥斯洛布 → 拉雷纳 · 12go 票号 6AF6A5778CCA5</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="t3">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="t3">12/17 Lite Ferries</label><span class="chip todo">待订</span></span><span class="amount">¥79–125</span></div>
+      <div class="detail">拉雷纳 → 塔比拉兰 19:00 · 12/3 复查放票</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="t4">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="t4">12/20 OceanJet</label><span class="chip done">已出票</span></span><span class="amount">票面未列金额</span></div>
+      <div class="detail">塔比拉兰 → 宿务 14:00–16:00 · booking code <b>14296433</b>（12go 单 BW6086183）</div>
+      <div class="detail">提前 45 分钟到码头 · 40 分钟前柜台换票（护照+code）· 不可退改</div>
+    </div>
+  </div>
+</div>
+
+<h2>课程与其他 <span class="hint">出发前付</span></h2>
+<div class="list">
+  <div class="item">
+    <input type="checkbox" id="o2">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="o2">潜水电脑表</label><span class="chip done">已购</span></span><span class="amount">≈ ¥0–100</span></div>
+      <div class="detail">Cressi 二手 · 12 月后转卖回血</div>
+    </div>
+  </div>
+</div>
+
+<h2>现场付 <span class="hint">不预付 · 备现金</span></h2>
+<div class="list">
+  <div class="item">
+    <input type="checkbox" id="s1">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="s1">Kairos 余款</label><span class="chip onsite">现场</span></span><span class="amount">₱11,550</span></div>
+      <div class="detail">潜水当天付潜店</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="s2">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="s2">Kimud 鲨鱼点海洋费</label><span class="chip onsite">现场</span></span><span class="amount">₱600 ≈ ¥64</span></div>
+      <div class="detail">₱300/人/天 × 2 天 · 12/9、12/11</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="s3">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="s3">Amigos 余款</label><span class="chip onsite">现场</span></span><span class="amount">₱15,000</span></div>
+      <div class="detail">课程结束时付</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="s4">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="s4">PFD 余款</label><span class="chip onsite">现场</span></span><span class="amount">₱7,950</span></div>
+      <div class="detail">到潜店付</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="s5">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="s5">鲸鲨水肺</label><span class="chip onsite">现场</span></span><span class="amount">₱1,500</span></div>
+      <div class="detail">12/16 奥斯洛布 · 含装备</div>
+    </div>
+  </div>
+  <div class="item">
+    <input type="checkbox" id="s6">
+    <div class="item-body">
+      <div class="item-main"><span class="item-name"><label for="s6">三段包车</label><span class="chip done">全部已定</span></span><span class="amount">≈ ₱11,500</span></div>
+      <div class="detail">机场→Maya ₱2,300（12/5 已定）</div>
+      <div class="detail">Maya→墨宝 ₱4,200（12/5 已定）</div>
+      <div class="detail">墨宝→奥斯洛布 ₱2,000（12/5 已定）</div>
+      <div class="detail">Maya→妈妈岛公共船 ₱240/人+行李费（或专船 ₱3,000）</div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>换算：</b>1 CNY ≈ 9.33 PHP。<br>
+  <b>预付合计 ≈ ¥7,418</b> = 潜店定金 ¥2,026（Kairos ₱4,950 + Amigos ₱10,000 + PFD ₱3,950 <b>三家均已付</b>）+ 住宿 ¥2,653 + 机票 ¥2,669 + 已出票船票 ¥70；不含现场付与 Wise 手续费（HK$7.84 + HK$11.43 + HK$7.12 ≈ ¥27 不并入定金）。<br>
+  <b>付款进度：</b>Kairos / Amigos / PFD 三家定金<b>全部已付并全部确认到账 ✅</b>（Kairos 12/4、Amigos 12/1、PFD 12/1）→ 住宿按扣款日留意卡余额 → 三段船票全部已出票。
+</div>
+
+<div class="foot">预付费清单 · 更新 2026-12-05（三家定金全部确认到账：Kairos 12/4 / Amigos 12/1 / PFD 12/1；三段包车全部已定）· 与《行程总览 v16.4》配套 · 定金按面值 ₱4,950 / ₱10,000 / ₱3,950 记，Wise 手续费 HK$7.84 / HK$11.43 / HK$7.12 单列</div>
+
+<script>
+(function () {
+  var KEY = 'ph-prepay-checklist-v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.item input[type="checkbox"]'));
+  var progress = document.getElementById('progress');
+  var barFill = document.getElementById('barFill');
+  var reset = document.getElementById('reset');
+
+  function saved() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function store() {
+    var state = {};
+    boxes.forEach(function (b) { state[b.id] = b.checked; });
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function paint() {
+    var state = saved();
+    var checked = 0;
+    boxes.forEach(function (b) {
+      b.checked = !!state[b.id];
+      var row = b.closest('.item');
+      if (row) row.classList.toggle('checked', b.checked);
+      if (b.checked) checked++;
+    });
+    progress.textContent = '已处理 ' + checked + ' / ' + boxes.length + ' 项';
+    barFill.style.width = (boxes.length ? (checked / boxes.length * 100) : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () {
+      var row = b.closest('.item');
+      if (row) row.classList.toggle('checked', b.checked);
+      progress.textContent = '已处理 ' + boxes.filter(function (x) { return x.checked; }).length + ' / ' + boxes.length + ' 项';
+      barFill.style.width = (boxes.filter(function (x) { return x.checked; }).length / boxes.length * 100) + '%';
+      store();
+    });
+  });
+  reset.addEventListener('click', function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    boxes.forEach(function (b) { b.checked = false; });
+    paint();
+  });
+  paint();
+})();
+</script>
+
+</body>
+</html>
