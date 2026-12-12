@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>🌊 潜水好Buddy · 旅行不操心</title>
+<style>
+  :root{
+    --bg:#0b1622; --card:#ffffff; --ink:#13202e; --sub:#5b6b7b;
+    --line:#e7edf3; --brand:#1b9aaa; --brand2:#0f6f86;
+    --warn:#e2574c; --ok:#2bb673; --gold:#f4b740;
+    --radius:18px; --shadow:0 8px 30px rgba(15,40,60,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif;
+    color:var(--ink); background:#dfe7ee; line-height:1.5;
+    display:flex; justify-content:center;
+  }
+  .phone{ width:100%; max-width:440px; min-height:100vh; background:#f4f7fa; position:relative; box-shadow:0 0 60px rgba(0,0,0,.18); overflow:hidden; }
+  /* Top app bar */
+  .appbar{ position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:8px; padding:14px 16px; background:rgba(11,22,34,.82); backdrop-filter:blur(10px); color:#fff; }
+  .appbar .logo{font-size:18px; font-weight:800; letter-spacing:.5px}
+  .appbar .logo small{font-weight:500; opacity:.7; font-size:11px; display:block; margin-top:-2px}
+  .appbar .spacer{flex:1}
+  .appbar .pill{ font-size:11px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.18); }
+  /* Hero */
+  .hero{ position:relative; margin:0; padding:26px 18px 30px; color:#fff; overflow:hidden; min-height:200px; display:flex; flex-direction:column; justify-content:flex-end; transition:background-image .4s ease; background-size:cover; background-position:center; }
+  .hero::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,15,25,.15) 0%, rgba(5,15,25,.05) 35%, rgba(5,15,25,.78) 100%); }
+  .hero .inner{position:relative; z-index:2}
+  .hero .creature-tag{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28); padding:4px 10px; border-radius:999px; margin-bottom:10px; backdrop-filter:blur(4px); }
+  .hero h1{margin:0; font-size:25px; font-weight:800; text-shadow:0 2px 12px rgba(0,0,0,.4)}
+  .hero .meta{margin-top:6px; font-size:13px; opacity:.92; text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .hero .loc{margin-top:4px; font-size:12px; opacity:.85}
+  /* Background switcher */
+  .bg-switch{ position:relative; z-index:3; display:flex; gap:10px; padding:12px 16px; background:#0b1622; overflow-x:auto; }
+  .bg-switch .b{ flex:0 0 auto; width:58px; height:58px; border-radius:14px; border:2px solid transparent; background-size:cover; background-position:center; position:relative; cursor:pointer; display:flex; align-items:flex-end; justify-content:center; overflow:hidden; box-shadow:0 3px 10px rgba(0,0,0,.3); }
+  .bg-switch .b span{font-size:9px; color:#fff; background:rgba(0,0,0,.45); width:100%; text-align:center; padding:2px 0; backdrop-filter:blur(2px)}
+  .bg-switch .b.active{border-color:var(--gold); box-shadow:0 0 0 3px rgba(244,183,64,.35)}
+  .bg-switch .b.addbg{background:#13202e; border:2px dashed rgba(244,183,64,.5); align-items:center}
+  .bg-switch .b.addbg span{background:transparent; color:var(--gold); font-size:9px; backdrop-filter:none}
+  .bg-switch .b.custom .bgx{position:absolute; top:1px; right:1px; width:16px; height:16px; line-height:14px; border:none; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-size:12px; cursor:pointer; padding:0; display:none}
+  .bg-switch .b.custom.active .bgx, .bg-switch .b.custom:hover .bgx{display:block}
+  /* Trip / theme switcher */
+  .trip-switch{display:flex; gap:8px; padding:10px 16px; background:#0b1622; overflow-x:auto; border-top:1px solid rgba(255,255,255,.06)}
+  .trip-chip{flex:0 0 auto; max-width:150px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.1); color:#cfe; cursor:pointer; border:1px solid transparent}
+  .trip-chip.active{background:var(--brand); color:#fff; border-color:var(--gold)}
+  .trip-add{flex:0 0 auto; font-size:12px; padding:6px 12px; border-radius:999px; background:transparent; color:var(--gold); cursor:pointer; border:1px dashed var(--gold)}
+  .edit-theme{position:absolute; top:14px; right:14px; z-index:5; width:34px; height:34px; border-radius:50%; border:none; background:rgba(0,0,0,.35); color:#fff; font-size:16px; cursor:pointer; backdrop-filter:blur(4px)}
+  /* Stats */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:14px 16px 4px}
+  .stat{background:var(--card); border-radius:14px; padding:10px 6px; text-align:center; box-shadow:var(--shadow)}
+  .stat b{display:block; font-size:18px; color:var(--brand2)}
+  .stat span{font-size:10px; color:var(--sub)}
+  /* Sections */
+  .wrap{padding:8px 16px 110px}
+  .sec{margin-top:18px}
+  .sec-head{display:flex; align-items:center; gap:8px; margin:0 0 10px}
+  .sec-head .ic{width:30px; height:30px; border-radius:9px; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px}
+  .sec-head h2{margin:0; font-size:16px; font-weight:800}
+  .sec-head .count{margin-left:auto; font-size:12px; color:var(--sub)}
+  .sec-head .add{margin-left:auto; border:none; background:var(--brand); color:#fff; font-size:13px; font-weight:700; padding:6px 12px; border-radius:999px; cursor:pointer}
+  .sec-head .add.alt{margin-left:8px}
+  .sec-head .hint{margin-left:auto; font-size:11px; color:var(--sub); background:#eef5f8; border:1px solid var(--line); padding:3px 9px; border-radius:999px}
+  .live-map{border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); background:#eef6f8}
+  .live-map canvas{display:block; width:100%; height:auto}
+  /* day card */
+  .day{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:14px; margin-bottom:12px}
+  .day-top{display:flex; align-items:center; gap:10px; cursor:pointer}
+  .day-date{background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; border-radius:10px; padding:6px 10px; text-align:center; min-width:54px}
+  .day-date b{display:block; font-size:15px; line-height:1}
+  .day-date span{font-size:9px; opacity:.85}
+  .day-title{font-weight:800; font-size:15px; flex:1}
+  .day-chev{transition:transform .25s; color:var(--sub)}
+  .day.open .day-chev{transform:rotate(180deg)}
+  .day-body{display:none; margin-top:12px}
+  .day.open .day-body{display:block}
+  .sub-label{font-size:11px; font-weight:700; color:var(--brand2); margin:12px 0 6px; display:flex; align-items:center; gap:5px}
+  /* dive entry */
+  .dive{position:relative; border:1px solid var(--line); border-radius:12px; padding:10px 12px 10px; margin-bottom:8px; background:#fafcfe}
+  .dive .del{position:absolute; top:8px; right:8px; border:none; background:#ffe9e7; color:var(--warn); width:22px; height:22px; border-radius:50%; font-size:13px; cursor:pointer; line-height:1}
+  .dive .edt{position:absolute; top:8px; right:36px; border:none; background:#eef5f8; color:var(--brand2); width:22px; height:22px; border-radius:50%; font-size:12px; cursor:pointer; line-height:1}
+  .dive .geo{position:absolute; top:10px; right:64px; font-size:12px}
+  .dive .site{font-weight:800; font-size:14px; padding-right:28px}
+  .dive .loc{font-size:11px; color:var(--sub); margin-top:1px}
+  .dive .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px}
+  .dive .cell{background:#fff; border:1px solid var(--line); border-radius:8px; padding:5px 6px; text-align:center}
+  .dive .cell b{display:block; font-size:13px; color:var(--ink)}
+  .dive .cell span{font-size:9px; color:var(--sub)}
+  .dive .note{font-size:12px; color:#3c4a58; margin-top:7px; background:#eef5f8; border-radius:8px; padding:6px 8px}
+  .tag-row{margin-top:7px; display:flex; flex-wrap:wrap; gap:5px}
+  .tag{font-size:10px; background:#eaf7f4; color:var(--brand2); border:1px solid #cdeae4; padding:2px 8px; border-radius:999px}
+  /* row-item (stay/food) */
+  .row-item{position:relative; border:1px solid var(--line); border-radius:12px; padding:10px 30px 10px 12px; margin-bottom:8px; background:#fafcfe}
+  .row-item .del{position:absolute; top:8px; right:8px; border:none; background:#ffe9e7; color:var(--warn); width:22px; height:22px; border-radius:50%; font-size:13px; cursor:pointer; line-height:1}
+  .row-item .t{font-weight:700; font-size:14px}
+  .row-item .t .badge{font-size:11px; color:var(--brand2); margin-left:6px; background:#eaf7f4; border:1px solid #cdeae4; padding:1px 7px; border-radius:999px}
+  .row-item .d{font-size:12px; color:var(--sub); margin-top:2px}
+  .empty-tip{font-size:12px; color:var(--sub); padding:14px; text-align:center; background:#fff; border:1px dashed var(--line); border-radius:12px}
+  .trip-del-wrap{margin-top:16px; text-align:center}
+  .trip-del{width:100%; padding:13px; border-radius:12px; border:1px dashed rgba(214,69,69,.55); background:#fff6f5; color:var(--warn); font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit; transition:background .2s}
+  .trip-del:hover{background:#ffe9e7}
+  .trip-del:disabled{opacity:.5; cursor:not-allowed; border-style:solid}
+  .trip-del-tip{margin-top:8px; font-size:11.5px; color:var(--sub); line-height:1.6}
+  /* megafauna */
+  .mega-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+  .mega{position:relative; border-radius:14px; padding:12px; color:#fff; overflow:hidden; box-shadow:var(--shadow); min-height:96px; display:flex; flex-direction:column; justify-content:flex-end; background:linear-gradient(135deg,#0e4f7a,#0a3c63)}
+  .mega .del{position:absolute; top:6px; right:6px; border:none; background:rgba(0,0,0,.25); color:#fff; width:20px; height:20px; border-radius:50%; font-size:12px; cursor:pointer; line-height:1}
+  .mega .emo{position:absolute; top:8px; left:10px; font-size:26px; filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+  .mega .nm{font-weight:800; font-size:15px; text-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .mega .ct{font-size:11px; opacity:.92}
+  .mega .empty{grid-column:1/-1; text-align:center; color:var(--sub); font-size:12px; padding:18px; background:#fff; border:1px dashed var(--line); border-radius:12px}
+  /* FAB */
+  .fab{ position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:40; width:calc(100% - 48px); max-width:392px; background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; border:none; font-size:16px; font-weight:800; padding:15px; border-radius:16px; cursor:pointer; box-shadow:0 10px 30px rgba(15,111,134,.45); display:flex; align-items:center; justify-content:center; gap:8px; }
+  /* Modal */
+  .mask{position:fixed; inset:0; background:rgba(8,16,26,.55); z-index:50; display:none; align-items:flex-end; justify-content:center}
+  .mask.show{display:flex}
+  .sheet{ width:100%; max-width:440px; background:#fff; border-radius:22px 22px 0 0; padding:18px 18px 26px; max-height:88vh; overflow-y:auto; animation:rise .25s ease; }
+  @keyframes rise{from{transform:translateY(40px); opacity:.4}to{transform:translateY(0); opacity:1}}
+  .sheet h3{margin:0 0 14px; font-size:17px}
+  .field{margin-bottom:11px}
+  .field label{display:block; font-size:12px; color:var(--sub); margin-bottom:4px; font-weight:600}
+  .field input,.field textarea,.field select{ width:100%; border:1px solid var(--line); border-radius:11px; padding:10px 12px; font-size:14px; font-family:inherit; color:var(--ink); background:#fafcfe; }
+  .field textarea{resize:vertical; min-height:54px}
+  .row2{display:flex; gap:10px}
+  .row2 .field{flex:1}
+  .sheet .acts{display:flex; gap:10px; margin-top:8px}
+  .btn{flex:1; border:none; border-radius:12px; padding:13px; font-size:15px; font-weight:800; cursor:pointer}
+  .btn.primary{background:var(--brand); color:#fff}
+  .btn.ghost{background:#eef2f6; color:var(--ink)}
+  /* Share modal */
+  .share-mask{position:fixed; inset:0; background:rgba(8,16,26,.8); z-index:60; display:none; flex-direction:column; align-items:center; justify-content:center; padding:18px}
+  .share-mask.show{display:flex}
+  .share-mask img{max-width:88%; max-height:74vh; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .share-mask .tip{color:#cfe; font-size:12px; margin:12px 0 4px; text-align:center}
+  .share-mask .acts{display:flex; gap:10px; width:88%; max-width:360px}
+  .share-mask .acts .btn{flex:1}
+  .share-opt{color:#dff; font-size:14px; display:flex; align-items:center; gap:8px; align-self:flex-start; margin:0 0 2px 6%; cursor:pointer; user-select:none}
+  .share-opt input{width:18px; height:18px; accent-color:#19c3b1}
+  /* 使用说明 全屏页 */
+  .help-btn{font-size:12px; font-weight:700; padding:6px 11px; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.28); cursor:pointer; backdrop-filter:blur(4px)}
+  .help-btn:active{transform:scale(.95)}
+  .help-mask{position:fixed; inset:0; z-index:90; background:rgba(8,16,26,.45); display:none; justify-content:center}
+  .help-mask.show{display:flex}
+  .help-page{width:100%; max-width:460px; height:100vh; height:100dvh; background:#f4f7fa; overflow-y:auto; animation:helpIn .25s ease}
+  @keyframes helpIn{from{opacity:.2; transform:scale(.98)}to{opacity:1; transform:scale(1)}}
+  .help-bar{position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:8px; padding:14px 16px; background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff}
+  .help-bar h1{margin:0; font-size:17px; font-weight:800}
+  .help-bar .x{margin-left:auto; width:32px; height:32px; border:none; border-radius:50%; background:rgba(255,255,255,.2); color:#fff; font-size:16px; cursor:pointer}
+  .help-body{padding:18px 16px 40px}
+  .help-hero{background:linear-gradient(135deg,#0e4f7a,#0a3c63); color:#fff; border-radius:18px; padding:20px 18px; margin-bottom:16px; box-shadow:var(--shadow)}
+  .help-hero h2{margin:0 0 6px; font-size:20px}
+  .help-hero p{margin:0; font-size:13px; opacity:.9; line-height:1.6}
+  .help-sec{background:#fff; border-radius:16px; padding:14px 16px; margin-bottom:12px; box-shadow:var(--shadow)}
+  .help-sec h3{margin:0 0 8px; font-size:15px; display:flex; align-items:center; gap:7px}
+  .help-sec p{margin:0 0 6px; font-size:13px; color:#3c4a58; line-height:1.6}
+  .help-sec p:last-child{margin-bottom:0}
+  .help-sec ul{margin:6px 0 0; padding-left:18px; font-size:13px; color:#3c4a58; line-height:1.7}
+  .help-sec li{margin-bottom:4px}
+  .help-sec li b{color:var(--ink)}
+  /* 小红书关注卡 */
+  .xhs-sec{background:linear-gradient(158deg,#fff3f4 0%,#ffffff 62%); border:1px solid #ffdcdc}
+  .xhs-head{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+  .xhs-logo{background:#ff2442; color:#fff; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; letter-spacing:.5px; white-space:nowrap}
+  .xhs-meta b{display:block; font-size:15px; color:var(--ink); line-height:1.3}
+  .xhs-meta span{font-size:11.5px; color:var(--sub)}
+  .xhs-meta span i{font-style:normal; color:#ff2442; font-weight:700}
+  .xhs-slogan{font-size:13px; line-height:1.7; color:var(--ink); font-weight:600; background:rgba(15,111,134,.07); border-left:3px solid #0f6f86; padding:9px 12px; border-radius:8px; margin-top:14px}
+  .xhs-main{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+  .xhs-acts{flex:1; min-width:168px; display:flex; flex-direction:column; gap:8px}
+  .xhs-acts .btn{flex:none; width:100%; display:block; text-align:center; text-decoration:none; box-sizing:border-box; padding:12px 10px; font-size:14px}
+  .xhs-go{background:#ff2442; color:#fff; box-shadow:0 6px 18px rgba(255,36,66,.32)}
+  .xhs-qr{flex:0 0 auto; width:104px; text-align:center}
+  .xhs-qr img{width:104px; height:104px; display:block; border-radius:12px; border:1px solid #ffe0e0; background:#fff}
+  .xhs-qr span{display:block; font-size:9.5px; color:var(--sub); margin-top:5px; line-height:1.35}
+  .help-steps{counter-reset:s; list-style:none; padding:0; margin:0}
+  .help-steps li{position:relative; padding:10px 0 10px 40px; border-bottom:1px dashed var(--line); font-size:13px; color:#3c4a58; line-height:1.6}
+  .help-steps li:last-child{border-bottom:none}
+  .help-steps li::before{counter-increment:s; content:counter(s); position:absolute; left:0; top:8px; width:26px; height:26px; border-radius:50%; background:var(--brand); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center}
+  .help-cta{display:block; width:100%; margin-top:6px; border:none; background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; font-size:16px; font-weight:800; padding:14px; border-radius:14px; cursor:pointer; box-shadow:0 8px 24px rgba(15,111,134,.35)}
+  /* toast */
+  .toast{position:fixed; bottom:84px; left:50%; transform:translateX(-50%); background:#13202e; color:#fff; font-size:13px; padding:10px 16px; border-radius:999px; z-index:70; opacity:0; transition:opacity .3s, bottom .3s; pointer-events:none}
+  .toast.show{opacity:1; bottom:96px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="appbar">
+    <div class="logo">🌊 潜水好Buddy<small>旅行不操心 · 一键出好图</small></div>
+    <div class="spacer"></div>
+    <button class="help-btn" onclick="openData()" title="数据备份与恢复">数据</button>
+    <button class="help-btn" onclick="openHelp()" title="使用说明">说明</button>
+  </div>
+
+  <div class="trip-switch" id="tripSwitch"></div>
+
+  <div class="hero" id="hero">
+    <button class="edit-theme" onclick="openTripMeta()" title="编辑主题">✎</button>
+    <div class="inner">
+      <div class="creature-tag" id="heroTag">🐋 今日主角为鲸鲨</div>
+      <h1 id="tripTitle">菲律宾潜水之旅</h1>
+      <div class="meta" id="tripDates">2026.12.08 – 12.20</div>
+      <div class="loc" id="tripLoc">宿务 · 妈妈岛 · 墨宝 · 奥斯洛布 · 锡基霍尔 · 薄荷</div>
+    </div>
+  </div>
+
+  <div class="bg-switch" id="bgSwitch"></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="wrap">
+    <!-- ① 行程 / 潜水日志 -->
+    <div class="sec">
+      <div class="sec-head">
+        <div class="ic">🗺️</div><h2>行程 · 潜水日志</h2>
+        <button class="add" onclick="openDay()">+ 添加一天</button>
+      </div>
+      <div id="daysList"></div>
+    </div>
+
+    <!-- ② 水下大货 -->
+    <div class="sec">
+      <div class="sec-head">
+        <div class="ic">📸</div><h2>水下大货</h2>
+        <button class="add" onclick="openMega()">+ 记录</button>
+      </div>
+      <div class="mega-grid" id="megaGrid"></div>
+    </div>
+
+    <!-- ②½ 真实潜水地图 -->
+    <div class="sec">
+      <div class="sec-head">
+        <div class="ic">🌏</div><h2>潜水地图</h2>
+        <span class="hint">联网加载真实海岸线</span>
+      </div>
+      <div class="live-map"><canvas id="liveMap" width="680" height="430"></canvas></div>
+    </div>
+
+    <!-- ③ 住宿 -->
+    <div class="sec">
+      <div class="sec-head">
+        <div class="ic">🏨</div><h2>住宿</h2>
+        <button class="add" onclick="openStay()">+ 添加</button>
+      </div>
+      <div id="stayList"></div>
+    </div>
+
+    <!-- ④ 餐饮 -->
+    <div class="sec">
+      <div class="sec-head">
+        <div class="ic">🍜</div><h2>餐饮</h2>
+        <button class="add" onclick="openFood()">+ 添加</button>
+      </div>
+      <div id="foodList"></div>
+    </div>
+  </div>
+
+  <button class="fab" onclick="generateShare()">🖼️ 一键生成分享图</button>
+</div>
+
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="share-mask" id="shareMask">
+  <label class="share-opt"><input type="checkbox" id="incProfile"> 带上潜水员个人信息</label>
+  <img id="shareImg" alt="分享图" />
+  <div class="tip">长按图片即可保存 · 适合小红书 / 朋友圈发布</div>
+  <div class="acts">
+    <button class="btn ghost" onclick="closeShare()">关闭</button>
+    <button class="btn primary" onclick="downloadShare()">保存图片</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="help-mask" id="helpMask">
+  <div class="help-page">
+    <div class="help-bar"><h1>📖 使用说明</h1><button class="x" onclick="closeHelp()" title="关闭">✕</button></div>
+    <div class="help-body">
+      <div class="help-hero">
+        <h2>🌊 潜水好Buddy</h2>
+        <p>旅行不操心 · 一键出好图。一个单文件、离线可用的潜水旅行记录与分享工具。</p>
+      </div>
+      <div class="help-sec xhs-sec">
+        <div class="xhs-head">
+          <span class="xhs-logo">小红书</span>
+          <div class="xhs-meta">
+            <b id="xhsName">盛禾大威</b>
+            <span>小红书号 <i id="xhsId">103641833</i> · <i id="xhsFans">1621</i> 粉丝</span>
+          </div>
+        </div>
+        <div class="xhs-slogan">🤿 关注盛禾大威，一起去更蓝的地方！<br>🫧 你的每个赞，都算我多打一瓶气～</div>
+        <div class="xhs-main">
+          <div class="xhs-acts">
+            <a class="btn xhs-go" id="xhsGo" href="#" target="_blank" rel="noopener">🔗 一键访问我的小红书</a>
+            <button class="btn ghost" onclick="copyXhs()">📋 复制主页链接</button>
+          </div>
+          <div class="xhs-qr">
+            <img id="xhsQr" alt="小红书主页二维码">
+            <span>扫码在小红书找到我</span>
+          </div>
+        </div>
+      </div>
+      <div class="help-sec">
+        <h3>🧭 它是什么</h3>
+        <p>把每天的潜水日志、住宿、餐饮、水下大货记下来，随时一键生成一张带真实地图的分享图，直接发小红书 / 朋友圈。所有内容存在你本机浏览器，不上传、不联网也能用（真实海岸线地图需联网加载）。</p>
+      </div>
+      <div class="help-sec">
+        <h3>📋 四大功能</h3>
+        <ul>
+          <li><b>🗺️ 行程·潜水日志</b>：按天记录，每天可加多个潜点（深度/时长/潜伴/水温/能见度/备注/大货）。填了经纬度会落到真实地图上（卡片带 📌）。</li>
+          <li><b>📸 水下大货</b>：记录看到的鲸鲨、魔鬼鱼、杰克风暴等，做成卡片墙。</li>
+          <li><b>🏨 住宿</b> / <b>🍜 餐饮</b>：各自独立的清单，随时增删改。</li>
+        </ul>
+      </div>
+      <div class="help-sec">
+        <h3>🎨 主题 &amp; 背景</h3>
+        <ul>
+          <li>顶部主题条可<b>新建 / 切换 / 编辑 / 删除</b>主题；新建时可一键复制当前主题内容当模板（如把「菲律宾」复制成「帕劳」再改）。</li>
+          <li>背景条切换 4 张预设（鲸鲨 / 魔鬼鱼 / 杰克风暴 / 粉色水母）；「＋添加背景」可上传你自己的图（自动压缩）。</li>
+        </ul>
+      </div>
+      <div class="help-sec">
+        <h3>🌏 真实地图</h3>
+        <p>联网时自动加载真实海岸线，按潜点经纬度标点连线；离线则回退到示意路线，照常出图。</p>
+      </div>
+      <div class="help-sec">
+        <h3>🖼️ 一键出好图</h3>
+        <p>点底部「生成分享图」，用当前背景生成 3:4 竖图（真实地图 + 路线 + 统计），长按即可保存，适配小红书封面 / 朋友圈。</p>
+      </div>
+      <div class="help-sec">
+        <h3>🚀 快速上手（3 步）</h3>
+        <ol class="help-steps">
+          <li>新建或切换一个主题，改好名称、日期、目的地。</li>
+          <li>逐天填入潜点、大货、住宿、餐饮（样例已预置菲律宾行程）。</li>
+          <li>点「生成分享图」，长按保存到相册，发出去！</li>
+        </ol>
+      </div>
+      <div class="help-sec">
+        <h3>💾 数据说明</h3>
+        <p>所有数据存在本机浏览器，自动留存、下次打开还在。换设备或清理浏览器缓存会丢失，重要内容记得及时生成分享图保存。</p>
+        <p>想换手机或分享给搭子：点顶部「数据」→ <b>导出备份文件</b>（生成一个 .json）；新设备上再进「数据」→ <b>导入备份文件</b> 即可一键恢复全部主题与背景。</p>
+        <p>在「数据」里还能填写<b>潜水员信息</b>（昵称 / 认证等级 / 机构 / 瓶数）；生成分享图时勾选「带上潜水员个人信息」，即可把你的潜水员身份展示在图上。</p>
+      </div>
+      <button class="help-cta" onclick="closeHelp()">开始使用 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   潜水好Buddy — 单文件应用（离线可用 · 本地保存）
+   四大模块：行程/潜水日志 · 水下大货 · 住宿 · 餐饮
+   ============================================================ */
+function svgURI(svg){ return 'data:image/svg+xml,' + encodeURIComponent(svg); }
+
+/* ---------- 4 张预设 SVG 艺术背景 ---------- */
+const BG = {
+  whale: { name:'鲸鲨', tag:'🐋 今日主角为鲸鲨',
+    svg:`<svg xmlns='http://www.w3.org/2000/svg' width='800' height='1000' viewBox='0 0 800 1000'>
+      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0a2a4a'/><stop offset='.55' stop-color='#0e4f7a'/><stop offset='1' stop-color='#0a3c63'/></linearGradient></defs>
+      <rect width='800' height='1000' fill='url(#g)'/>
+      <g opacity='.25' fill='#bfe9ff'><circle cx='120' cy='140' r='3'/><circle cx='200' cy='90' r='2'/><circle cx='640' cy='120' r='3'/><circle cx='710' cy='200' r='2'/><circle cx='90' cy='320' r='2'/><circle cx='700' cy='420' r='3'/><circle cx='60' cy='620' r='2'/><circle cx='730' cy='700' r='2'/><circle cx='150' cy='820' r='3'/><circle cx='660' cy='880' r='2'/></g>
+      <g transform='translate(400,520) rotate(-8)'><ellipse cx='0' cy='0' rx='250' ry='115' fill='#1d6f9e'/>
+        <path d='M-250,0 Q-330,-70 -360,-30 Q-320,10 -250,30 Z' fill='#1d6f9e'/><path d='M-250,0 Q-330,70 -360,30 Q-320,-10 -250,-30 Z' fill='#176088'/>
+        <path d='M250,-10 Q330,-60 360,-30 Q330,20 250,30 Z' fill='#1d6f9e'/><path d='M250,10 Q330,60 360,30 Q330,-20 250,-30 Z' fill='#176088'/>
+        <path d='M0,-115 Q10,-200 0,-210 Q-10,-200 0,-115 Z' fill='#176088'/><path d='M250,0 Q360,0 400,30 Q360,-10 250,0 Z' fill='#0f4f72'/>
+        <g fill='#0a3c5c'><circle cx='-150' cy='-30' r='9'/><circle cx='-90' cy='20' r='11'/><circle cx='-30' cy='-40' r='8'/><circle cx='40' cy='25' r='12'/><circle cx='110' cy='-25' r='9'/><circle cx='160' cy='30' r='10'/><circle cx='-120' cy='60' r='7'/><circle cx='20' cy='-70' r='7'/><circle cx='90' cy='65' r='8'/><circle cx='-200' cy='10' r='9'/></g>
+        <circle cx='-200' cy='-15' r='14' fill='#0a3c5c'/><circle cx='-200' cy='-15' r='6' fill='#bfe9ff'/></g></svg>` },
+  manta: { name:'魔鬼鱼', tag:'🐠 今日主角为魔鬼鱼',
+    svg:`<svg xmlns='http://www.w3.org/2000/svg' width='800' height='1000' viewBox='0 0 800 1000'>
+      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#063b40'/><stop offset='.6' stop-color='#0c6b6b'/><stop offset='1' stop-color='#0a4a52'/></linearGradient></defs>
+      <rect width='800' height='1000' fill='url(#g)'/>
+      <g opacity='.18' fill='#bff0ea'><circle cx='150' cy='160' r='3'/><circle cx='620' cy='140' r='2'/><circle cx='700' cy='300' r='3'/><circle cx='120' cy='420' r='2'/><circle cx='660' cy='560' r='3'/><circle cx='180' cy='700' r='2'/><circle cx='600' cy='840' r='3'/><circle cx='90' cy='880' r='2'/></g>
+      <g transform='translate(400,520) rotate(6)'><path d='M0,-70 C-120,-150 -300,-120 -360,-30 C-250,-60 -120,-30 0,30 C120,-30 250,-60 360,-30 C300,-120 120,-150 0,-70 Z' fill='#11343a'/>
+        <path d='M0,-50 C-90,-110 -230,-95 -280,-25 C-190,-45 -90,-20 0,25 C90,-20 190,-45 280,-25 C230,-95 90,-110 0,-50 Z' fill='#1c5a5e'/>
+        <ellipse cx='0' cy='0' rx='55' ry='42' fill='#0c454b'/>
+        <path d='M-30,-30 Q-70,-90 -55,-110 Q-40,-80 -22,-45 Z' fill='#0c454b'/><path d='M30,-30 Q70,-90 55,-110 Q40,-80 22,-45 Z' fill='#0c454b'/>
+        <path d='M0,30 Q-12,140 -6,230 Q0,150 6,230 Q12,140 0,30 Z' fill='#0c454b' opacity='.85'/>
+        <g fill='#bfe9ff'><circle cx='-20' cy='-8' r='6'/><circle cx='20' cy='-8' r='6'/></g>
+        <path d='M-280,-25 Q-360,-10 -410,-40' stroke='#0c454b' stroke-width='8' fill='none' stroke-linecap='round'/><path d='M280,-25 Q360,-10 410,-40' stroke='#0c454b' stroke-width='8' fill='none' stroke-linecap='round'/></g></svg>` },
+  jack: { name:'杰克风暴', tag:'🌀 今日主角为杰克风暴',
+    svg:`<svg xmlns='http://www.w3.org/2000/svg' width='800' height='1000' viewBox='0 0 800 1000'>
+      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0d3b54'/><stop offset='.6' stop-color='#15607a'/><stop offset='1' stop-color='#0e4a63'/></linearGradient></defs>
+      <rect width='800' height='1000' fill='url(#g)'/>
+      <g opacity='.5' stroke='#bfe9ff' stroke-width='2' fill='none'><path d='M400,140 a30,30 0 1,1 -0.1,0'/><path d='M400,160 a70,70 0 1,1 -0.1,0'/><path d='M400,180 a110,110 0 1,1 -0.1,0'/><path d='M400,200 a150,150 0 1,1 -0.1,0'/><path d='M400,220 a195,195 0 1,1 -0.1,0'/><path d='M400,240 a245,245 0 1,1 -0.1,0'/></g>
+      <g fill='#eaf6ff'>
+        <g transform='translate(400,150)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g><g transform='translate(470,210) rotate(60)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g>
+        <g transform='translate(330,210) rotate(-60)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g><g transform='translate(540,300) rotate(110)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g>
+        <g transform='translate(260,300) rotate(-110)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g><g transform='translate(590,400) rotate(150)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g>
+        <g transform='translate(210,400) rotate(-150)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g><g transform='translate(610,510) rotate(190)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g>
+        <g transform='translate(190,510) rotate(-190)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g><g transform='translate(560,620) rotate(230)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g>
+        <g transform='translate(240,620) rotate(-230)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g><g transform='translate(470,700) rotate(270)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g>
+        <g transform='translate(330,700) rotate(-270)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g><g transform='translate(400,760)'><path d='M-14,-4 L14,-4 L0,6 Z'/></g></g>
+      <g opacity='.3' fill='#bfe9ff'><circle cx='120' cy='120' r='3'/><circle cx='700' cy='180' r='2'/><circle cx='90' cy='500' r='3'/><circle cx='720' cy='560' r='2'/><circle cx='150' cy='880' r='3'/><circle cx='660' cy='900' r='2'/></g></svg>` },
+  jelly: { name:'粉色水母', tag:'🌸 今日主角为粉色水母',
+    svg:`<svg xmlns='http://www.w3.org/2000/svg' width='800' height='1000' viewBox='0 0 800 1000'>
+      <defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a0a3a'/><stop offset='.55' stop-color='#6a1f5e'/><stop offset='1' stop-color='#ff7eb3'/></linearGradient>
+        <radialGradient id='j' cx='50%' cy='40%' r='60%'><stop offset='0' stop-color='#ffd0e6'/><stop offset='.7' stop-color='#ff8fc0'/><stop offset='1' stop-color='#e75a9e'/></radialGradient></defs>
+      <rect width='800' height='1000' fill='url(#g)'/>
+      <g opacity='.25' fill='#ffd9ec'><circle cx='140' cy='160' r='3'/><circle cx='660' cy='120' r='2'/><circle cx='720' cy='360' r='3'/><circle cx='80' cy='420' r='2'/><circle cx='640' cy='620' r='3'/><circle cx='160' cy='760' r='2'/><circle cx='700' cy='860' r='3'/></g>
+      <g><g transform='translate(280,330)'><path d='M-90,0 A90,80 0 0 1 90,0 Q60,30 30,15 Q0,35 -30,15 Q-60,30 -90,0 Z' fill='url(#j)'/>
+          <g stroke='#ffb3d6' stroke-width='4' fill='none' opacity='.85'><path d='M-60,15 q-8,60 6,120 q-10,50 4,90'/><path d='M-25,22 q6,70 -4,130 q8,55 -2,95'/><path d='M10,22 q-6,70 6,130 q-8,55 2,95'/><path d='M45,18 q10,60 -2,120 q10,50 -2,90'/></g></g>
+        <g transform='translate(540,520) scale(.8)'><path d='M-90,0 A90,80 0 0 1 90,0 Q60,30 30,15 Q0,35 -30,15 Q-60,30 -90,0 Z' fill='url(#j)'/>
+          <g stroke='#ffb3d6' stroke-width='4' fill='none' opacity='.85'><path d='M-60,15 q-8,60 6,120 q-10,50 4,90'/><path d='M-25,22 q6,70 -4,130 q8,55 -2,95'/><path d='M10,22 q-6,70 6,130 q-8,55 2,95'/><path d='M45,18 q10,60 -2,120 q10,50 -2,90'/></g></g>
+        <g transform='translate(200,660) scale(.6)'><path d='M-90,0 A90,80 0 0 1 90,0 Q60,30 30,15 Q0,35 -30,15 Q-60,30 -90,0 Z' fill='url(#j)'/>
+          <g stroke='#ffb3d6' stroke-width='5' fill='none' opacity='.8'><path d='M-50,15 q-8,70 6,140'/><path d='M0,22 q6,80 -4,150'/><path d='M50,18 q10,70 -2,140'/></g></g></g></svg>` }
+};
+const BG_KEYS = Object.keys(BG);
+
+/* 自定义背景：存于全局 store.customBg = { id:{name,src} }，src 为压缩后的 dataURL */
+function resolveBg(key){
+  if(key && store.customBg && store.customBg[key]){
+    const c=store.customBg[key];
+    return { name:c.name, tag:'🖼️ '+c.name, isImg:true, src:c.src };
+  }
+  return BG[key] || BG.whale;
+}
+function bgImageURL(bg){ return bg.isImg ? bg.src : svgURI(bg.svg); }
+
+/* ---------- 默认样例数据：菲律宾 2026/12 行程 ---------- */
+function defaultData(){
+  return {
+    title:'菲律宾潜水之旅', dates:'2026.12.08 – 12.20',
+    loc:'宿务 · 妈妈岛 · 墨宝 · 奥斯洛布 · 锡基霍尔 · 薄荷',
+    bg:'whale',
+    days:[
+      { date:'12.08', wd:'周一', title:'抵达宿务 · 转机妈妈岛', open:true, dives:[] },
+      { date:'12.09', wd:'周二', title:'妈妈岛沉船 & 珊瑚花园', open:false, dives:[
+        {site:'Sardine Run 沙丁鱼风暴', loc:'妈妈岛海边', lat:11.3333, lng:124.1500, depth:18, time:45, buddy:'阿杰', temp:28, vis:20, note:'免船直接下水，数亿沙丁鱼形成风暴墙', creatures:['沙丁鱼风暴']},
+        {site:'Mantis 沉船', loc:'妈妈岛外海', lat:11.3333, lng:124.1500, depth:24, time:40, buddy:'阿杰', temp:28, vis:15, note:'二战木质沉船，软珊瑚覆盖', creatures:['海龟']} ] },
+      { date:'12.10', wd:'周三', title:'墨宝 鲸鲨 & 沙丁鱼', open:false, dives:[
+        {site:'Oslob 鲸鲨观赏', loc:'奥斯洛布', lat:9.5833, lng:123.5167, depth:10, time:30, buddy:'阿杰', temp:28, vis:18, note:'提前预约早场，与鲸鲨同游（不投喂）', creatures:['鲸鲨']},
+        {site:'Moalboal 沙丁鱼', loc:'墨宝', lat:9.9667, lng:123.4000, depth:15, time:50, buddy:'阿杰', temp:29, vis:22, note:'墙状沙丁鱼风暴 + 海龟', creatures:['沙丁鱼风暴','海龟']} ] },
+      { date:'12.11', wd:'周四', title:'锡基霍尔 珊瑚 & 海龟', open:false, dives:[
+        {site:'Coral Garden', loc:'锡基霍尔', lat:9.1667, lng:123.5500, depth:16, time:48, buddy:'小鹿', temp:29, vis:20, note:'健康鹿角珊瑚，小丑鱼群', creatures:['小丑鱼']},
+        {site:'Turtle Sanctuary', loc:'锡基霍尔', lat:9.1667, lng:123.5500, depth:12, time:42, buddy:'小鹿', temp:29, vis:18, note:'野生海龟喂食点，可近距离', creatures:['海龟']} ] },
+      { date:'12.12', wd:'周五', title:'薄荷 杰克风暴 & 魔鬼鱼', open:false, dives:[
+        {site:'Napaling 杰克风暴', loc:'薄荷岛', lat:9.6500, lng:123.9500, depth:22, time:55, buddy:'小鹿', temp:29, vis:25, note:'巨大杰克鱼龙卷风，顺时针旋转', creatures:['杰克风暴']},
+        {site:'Pamilacan 魔鬼鱼', loc:'薄荷外海', lat:9.5200, lng:123.9500, depth:26, time:45, buddy:'小鹿', temp:28, vis:22, note:'季节性 Mobula 群，翼展 2m+', creatures:['魔鬼鱼']} ] }
+    ],
+    stays:[
+      {name:'Mommy′s Guesthouse', type:'民宿', note:'妈妈岛码头步行 5 分钟，含早餐'},
+      {name:'Moalboal 潜水度假村', type:'度假村', note:'含气瓶房，门口即潜点'},
+      {name:'Coco Grove Resort', type:'度假村', note:'锡基霍尔私家沙滩 + 潜店'},
+      {name:'Bohol 海景酒店', type:'酒店', note:'阳台正对巧克力山'}
+    ],
+    foods:[
+      {name:'Lantaw 海鲜餐厅', note:'宿务本地烤鱿鱼 + 芒果沙冰'},
+      {name:'Italianni′s', note:'墨宝镇上意面'},
+      {name:'蜜蜂农场 Bee Farm', note:'有机餐厅，花瓣沙拉'}
+    ],
+    mega:[
+      {emo:'🐋', nm:'鲸鲨', ct:'1 次偶遇', note:'奥斯洛布早场，温柔 giants'},
+      {emo:'🐠', nm:'魔鬼鱼', ct:'1 次群舞', note:'薄荷外海 Mobula'},
+      {emo:'🌀', nm:'杰克风暴', ct:'1 次龙卷', note:'Napaling 巨型杰克鱼'},
+      {emo:'🐢', nm:'海龟', ct:'3 次邂逅', note:'墨宝 / 锡基霍尔'},
+      {emo:'🌸', nm:'粉色水母', ct:'期待中', note:'计划探访无毒水母湖'}
+    ]
+  };
+}
+
+const KEY='divingBuddy.v1';
+let store = loadAll();
+let data = store.trips[store.current];
+function loadAll(){
+  try{
+    const s=localStorage.getItem(KEY);
+    if(s){
+      const o=JSON.parse(s);
+      if(o && o.trips && Object.keys(o.trips).length){
+        if(!o.trips[o.current]) o.current=Object.keys(o.trips)[0];
+        if(!o.customBg) o.customBg={};
+        if(!o.profile) o.profile={name:'',level:'',agency:'',dives:''};
+        return o;
+      }
+      if(o && (o.title||o.days)){ return {current:'t1', trips:{t1:o}, customBg:{}, profile:{name:'',level:'',agency:'',dives:''}}; } // 旧格式兼容
+    }
+  }catch(e){}
+  const d=defaultData(); return {current:'t1', trips:{t1:d}, customBg:{}, profile:{name:'',level:'',agency:'',dives:''}};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+
+/* ---------- 渲染 ---------- */
+function render(){
+  const bg = resolveBg(data.bg);
+  document.getElementById('hero').style.backgroundImage = `url("${bgImageURL(bg)}")`;
+  document.getElementById('heroTag').textContent = bg.tag;
+  document.getElementById('tripTitle').textContent = data.title;
+  document.getElementById('tripDates').textContent = data.dates;
+  document.getElementById('tripLoc').textContent = data.loc;
+  renderBgSwitch(); renderTripSwitch(); renderStats(); renderDays(); renderMega(); renderStay(); renderFood();
+  try{ drawLiveMap(); }catch(e){}
+}
+function renderBgSwitch(){
+  const box=document.getElementById('bgSwitch'); box.innerHTML='';
+  BG_KEYS.forEach(k=>{ const b=BG[k]; const el=document.createElement('div');
+    el.className='b'+(data.bg===k?' active':''); el.style.backgroundImage=`url("${svgURI(b.svg)}")`;
+    el.innerHTML=`<span>${b.name}</span>`; el.onclick=()=>{ data.bg=k; save(); render(); toast('已切换背景：'+b.name); };
+    box.appendChild(el); });
+  const cust=store.customBg||{};
+  Object.keys(cust).forEach(id=>{ const c=cust[id]; const el=document.createElement('div');
+    el.className='b custom'+(data.bg===id?' active':'');
+    el.style.backgroundImage=`url("${c.src}")`;
+    el.innerHTML=`<span>${c.name}</span><button class="bgx" onclick="event.stopPropagation();delCustomBg('${id}')" title="删除背景">×</button>`;
+    el.onclick=()=>{ data.bg=id; save(); render(); toast('已切换背景：'+c.name); };
+    box.appendChild(el); });
+  const add=document.createElement('div'); add.className='b addbg'; add.innerHTML='<span>＋ 添加背景</span>'; add.onclick=openCustomBgPicker; box.appendChild(add);
+}
+function openCustomBgPicker(){
+  openModal(`<h3>🖼️ 添加自定义背景图</h3>
+    <div class="field"><label>选择一张图片（会压缩到 1280px 以内，不损画质观感）</label><input type="file" id="c_file" accept="image/*"/></div>
+    <div class="field"><label>背景名称（显示在切换条上）</label><input id="c_name" placeholder="如：薄荷外海实拍"/></div>
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" onclick="confirmCustomBg()">保存并使用</button></div>`);
+}
+function confirmCustomBg(){
+  const f=document.getElementById('c_file');
+  if(!f.files||!f.files[0]){ toast('请先选择一张图片'); return; }
+  const name=(document.getElementById('c_name').value.trim())||'自定义背景';
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height; const maxW=1280;
+      if(w>maxW){ h=Math.round(h*maxW/w); w=maxW; }
+      const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      let src; try{ src=cv.toDataURL('image/jpeg',0.82); }catch(e){ src=reader.result; }
+      const id='c'+Date.now();
+      if(!store.customBg) store.customBg={};
+      store.customBg[id]={name,src};
+      data.bg=id; save(); closeModal(); render(); toast('已添加并使用：'+name);
+    };
+    img.onerror=()=>{ toast('图片读取失败'); };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(f.files[0]);
+}
+function delCustomBg(id){
+  if(!store.customBg||!store.customBg[id]) return;
+  if(confirm('删除自定义背景「'+store.customBg[id].name+'」？')){
+    delete store.customBg[id];
+    if(data.bg===id) data.bg='whale';
+    save(); render(); toast('已删除自定义背景');
+  }
+}
+/* 背景下拉选项：预设 + 自定义（sel 为当前选中值） */
+function bgOptionsHTML(sel){
+  sel=sel||'whale';
+  const pre=BG_KEYS.map(k=>`<option value="${k}" ${sel===k?'selected':''}>${BG[k].name}</option>`).join('');
+  const cust=store.customBg||{};
+  const cus=Object.keys(cust).map(id=>`<option value="${id}" ${sel===id?'selected':''}>🖼️ ${cust[id].name}</option>`).join('');
+  return pre + (cus?`<optgroup label="我的自定义背景">${cus}</optgroup>`:'');
+}
+function renderStats(){
+  const dives = data.days.flatMap(d=>d.dives||[]);
+  const maxDepth = dives.reduce((m,d)=>Math.max(m, +d.depth||0), 0);
+  const creatures = new Set(); dives.forEach(d=>(d.creatures||[]).forEach(c=>creatures.add(c)));
+  const s=[{b:data.days.length,s:'潜水天数'},{b:dives.length,s:'累计潜点'},{b:maxDepth+'m',s:'最大深度'},{b:creatures.size,s:'大货种类'}];
+  document.getElementById('stats').innerHTML = s.map(x=>`<div class="stat"><b>${x.b}</b><span>${x.s}</span></div>`).join('');
+}
+function renderDays(){
+  const box=document.getElementById('daysList'); box.innerHTML='';
+  data.days.forEach((d,di)=>{
+    const dives=d.dives||[];
+    const divHtml = dives.length? dives.map((v,vi)=>`
+      <div class="dive"><button class="del" onclick="delDive(${di},${vi})">×</button><button class="edt" onclick="openDive(${di},${vi})" title="编辑">✎</button>${v.lat!=null&&v.lng!=null?`<span class="geo" title="已标记经纬度">📌</span>`:''}
+        <div class="site">🤿 ${v.site}</div><div class="loc">📍 ${v.loc||'—'}</div>
+        <div class="grid">
+          <div class="cell"><b>${v.depth||'–'}</b><span>深度 m</span></div>
+          <div class="cell"><b>${v.time||'–'}</b><span>时长 min</span></div>
+          <div class="cell"><b>${v.buddy||'–'}</b><span>潜伴</span></div>
+          <div class="cell"><b>${v.temp||'–'}</b><span>水温 °C</span></div>
+          <div class="cell"><b>${v.vis||'–'}</b><span>能见度 m</span></div>
+          <div class="cell"><b>${(v.creatures||[]).length}</b><span>大货</span></div>
+        </div>
+        ${v.note?`<div class="note">📝 ${v.note}</div>`:''}
+        ${(v.creatures&&v.creatures.length)?`<div class="tag-row">${v.creatures.map(c=>`<span class="tag">${c}</span>`).join('')}</div>`:''}
+      </div>`).join('') : `<div style="font-size:12px;color:var(--sub);padding:4px 2px 8px">今天没有潜水安排</div>`;
+    const el=document.createElement('div'); el.className='day'+(d.open?' open':'');
+    el.innerHTML=`
+      <div class="day-top" onclick="toggleDay(${di})">
+        <div class="day-date"><b>${d.date}</b><span>${d.wd||''}</span></div>
+        <div class="day-title">${d.title}</div><div class="day-chev">▾</div>
+      </div>
+      <div class="day-body">
+        <div class="sub-label">🤿 潜水日志 <button class="add alt" style="margin:0" onclick="event.stopPropagation();openDive(${di})">+ 潜点</button></div>
+        ${divHtml}
+      </div>`;
+    box.appendChild(el);
+  });
+  // 行程最下方：删除整个行程（两步确认）
+  const canDel=Object.keys(store.trips).length>1;
+  const wrap=document.createElement('div'); wrap.className='trip-del-wrap';
+  wrap.innerHTML=`<button class="trip-del" ${canDel?'':'disabled'} onclick="confirmDelTrip()">🗑️ 删除整个行程</button>
+    ${canDel?'':'<div class="trip-del-tip">这是最后一个行程了，删了就没地方潜水啦 🤿</div>'}`;
+  box.appendChild(wrap);
+}
+function renderMega(){
+  const g=document.getElementById('megaGrid');
+  if(!data.mega.length){ g.innerHTML=`<div class="mega empty">还没有记录水下大货，点右上角「+ 记录」</div>`; return; }
+  g.innerHTML=data.mega.map((m,mi)=>`
+    <div class="mega"><button class="del" onclick="delMega(${mi})">×</button>
+      <div class="emo">${m.emo||'🐠'}</div><div class="nm">${m.nm}</div>
+      <div class="ct">${m.ct||''}${m.note?(' · '+m.note):''}</div></div>`).join('');
+}
+function renderStay(){
+  const g=document.getElementById('stayList');
+  if(!data.stays||!data.stays.length){ g.innerHTML=`<div class="empty-tip">还没有添加住宿，点右上角「+ 添加」</div>`; return; }
+  g.innerHTML=data.stays.map((s,si)=>`
+    <div class="row-item"><button class="del" onclick="delStay(${si})">×</button>
+      <div class="t">${s.name}${s.type?`<span class="badge">${s.type}</span>`:''}</div>
+      <div class="d">${s.note||''}</div></div>`).join('');
+}
+function renderFood(){
+  const g=document.getElementById('foodList');
+  if(!data.foods||!data.foods.length){ g.innerHTML=`<div class="empty-tip">还没有添加餐饮，点右上角「+ 添加」</div>`; return; }
+  g.innerHTML=data.foods.map((f,fi)=>`
+    <div class="row-item"><button class="del" onclick="delFood(${fi})">×</button>
+      <div class="t">${f.name}</div><div class="d">${f.note||''}</div></div>`).join('');
+}
+function toggleDay(i){ data.days[i].open=!data.days[i].open; save(); renderDays(); }
+
+/* ---------- 多主题（行程）管理 ---------- */
+function renderTripSwitch(){
+  const box=document.getElementById('tripSwitch'); box.innerHTML='';
+  Object.keys(store.trips).forEach(id=>{
+    const t=store.trips[id];
+    const el=document.createElement('div');
+    el.className='trip-chip'+(id===store.current?' active':'');
+    el.textContent=t.title||'未命名主题';
+    el.title=t.title||'未命名主题';
+    el.onclick=()=>{ if(id!==store.current) switchTrip(id); };
+    box.appendChild(el);
+  });
+  const add=document.createElement('div');
+  add.className='trip-add'; add.textContent='＋ 新建主题'; add.onclick=openNewTrip;
+  box.appendChild(add);
+}
+function switchTrip(id){ store.current=id; data=store.trips[id]; save(); render(); toast('已切换到：'+data.title); }
+function newTrip(title,dates,loc,bg,clone){
+  const id='t'+Date.now();
+  const obj={title:title||'新潜水主题', dates:dates||'', loc:loc||'', bg:bg||'whale', days:[], stays:[], foods:[], mega:[]};
+  if(clone){
+    const src=store.trips[store.current];
+    obj.days=JSON.parse(JSON.stringify(src.days||[]));
+    obj.stays=JSON.parse(JSON.stringify(src.stays||[]));
+    obj.foods=JSON.parse(JSON.stringify(src.foods||[]));
+    obj.mega=JSON.parse(JSON.stringify(src.mega||[]));
+  }
+  store.trips[id]=obj; store.current=id; data=obj; save(); render(); toast('已新建主题：'+obj.title);
+}
+function delTrip(id){
+  if(Object.keys(store.trips).length<=1){ toast('至少保留一个主题'); return; }
+  delete store.trips[id];
+  if(store.current===id) store.current=Object.keys(store.trips)[0];
+  data=store.trips[store.current]; save(); render(); toast('已删掉这趟行程，下次下潜见 🤿');
+}
+function openNewTrip(){
+  const opts=bgOptionsHTML();
+  openModal(`<h3>➕ 新建潜水主题</h3>
+    ${field('n_title','主题名称（如：帕劳潜水之旅）','')}
+    ${field('n_dates','日期（如 2027.03.01 – 03.10）','')}
+    ${field('n_loc','目的地','')}
+    <div class="field"><label>背景</label><select id="n_bg">${opts}</select></div>
+    <div class="field" style="margin-top:4px"><label style="font-weight:500"><input type="checkbox" id="n_clone" checked style="width:auto;margin-right:6px"/>复制当前主题的日志 / 住宿 / 餐饮 / 大货</label></div>
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveNewTrip()">创建</button></div>`);
+}
+function saveNewTrip(){
+  const title=document.getElementById('n_title').value.trim(); if(!title){ toast('请填写主题名称'); return; }
+  newTrip(title, document.getElementById('n_dates').value.trim(), document.getElementById('n_loc').value.trim(), document.getElementById('n_bg').value, document.getElementById('n_clone').checked);
+}
+function openTripMeta(){
+  const opts=bgOptionsHTML(data.bg);
+  const canDel=Object.keys(store.trips).length>1;
+  const delBtn=canDel?`<div class="acts" style="margin-top:10px"><button class="btn ghost" style="background:#ffe9e7;color:var(--warn)" onclick="confirmDelTrip()">删除本主题</button></div>`:'';
+  openModal(`<h3>✎ 编辑主题</h3>
+    ${field('m_title','主题名称',data.title)}
+    ${field('m_dates','日期',data.dates)}
+    ${field('m_loc','目的地',data.loc)}
+    <div class="field"><label>背景</label><select id="m_bg">${opts}</select></div>
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveTripMeta()">保存</button></div>${delBtn}`);
+}
+function saveTripMeta(){
+  const title=document.getElementById('m_title').value.trim(); if(!title){ toast('请填写主题名称'); return; }
+  data.title=title; data.dates=document.getElementById('m_dates').value.trim(); data.loc=document.getElementById('m_loc').value.trim(); data.bg=document.getElementById('m_bg').value;
+  save(); closeModal(); render(); toast('主题已更新');
+}
+function escHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function diveCount(){ let n=0; (data.days||[]).forEach(d=>n+=(d.dives||[]).length); return n; }
+/* 删除整个行程：两步「潜水梗」确认 */
+function confirmDelTrip(){
+  if(Object.keys(store.trips).length<=1){ toast('这是最后一个行程啦，得留一个 🤿'); return; }
+  const t=escHtml(data.title||'这个行程');
+  openModal(`<h3>🤿 要放弃这趟行程吗？</h3>
+    <p style="font-size:13.5px;color:var(--sub);line-height:1.75;margin:0 0 14px">
+      「${t}」里记着 <b>${(data.days||[]).length}</b> 天日志、<b>${diveCount()}</b> 个潜点。<br>
+      删掉它，就像在水下把一整瓶气「呲——」地全放光，爽快是爽快，可总有点舍不得吧？</p>
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">别删 我点错了</button><button class="btn primary" style="background:var(--warn);box-shadow:none" onclick="confirmDelTrip2()">貌合神离 删</button></div>`);
+}
+function confirmDelTrip2(){
+  openModal(`<h3>🫧 最后一次确认</h3>
+    <p style="font-size:13.5px;color:var(--sub);line-height:1.75;margin:0 0 14px">
+      真要把「${escHtml(data.title||'这个行程')}」整个删掉？<br>
+      日志、住宿、餐饮、水下大货会像一串气泡那样全浮上水面——<b>再也捞不回来了</b>。</p>
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">捞回来吧</button><button class="btn primary" style="background:var(--warn);box-shadow:none" onclick="reallyDelTrip()">狠心删除</button></div>`);
+}
+function reallyDelTrip(){ closeModal(); delTrip(store.current); }
+
+/* ---------- 删除 ---------- */
+function delDive(di,vi){ data.days[di].dives.splice(vi,1); save(); render(); }
+function delStay(si){ data.stays.splice(si,1); save(); render(); }
+function delFood(fi){ data.foods.splice(fi,1); save(); render(); }
+function delMega(mi){ data.mega.splice(mi,1); save(); render(); }
+
+/* ---------- 通用弹窗 ---------- */
+const mask=document.getElementById('mask'), sheet=document.getElementById('sheet');
+function openModal(html){ sheet.innerHTML=html; mask.classList.add('show'); }
+function closeModal(){ mask.classList.remove('show'); }
+mask.onclick=(e)=>{ if(e.target===mask) closeModal(); };
+
+/* ---------- 数据导入 / 导出（备份与换机恢复） ---------- */
+function openData(){
+  const p=store.profile||{name:'',level:'',agency:'',dives:''};
+  openModal(`<h3>📦 数据备份与恢复</h3>
+    <p style="font-size:13px;color:var(--sub);margin:0 0 14px;line-height:1.6">把全部主题和自定义背景导出一个文件，换手机或分享给搭子后，可一键导入恢复。</p>
+    <div class="acts"><button class="btn primary" onclick="exportData()">⬇ 导出备份文件</button></div>
+    <label class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-top:10px;cursor:pointer">⬆ 导入备份文件<input type="file" accept="application/json,.json" onchange="importData(this.files[0])" style="display:none"></label>
+    <div class="acts" style="margin-top:10px"><button class="btn ghost" onclick="closeModal()">关闭</button></div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
+    <h3>🤿 潜水员信息</h3>
+    <p style="font-size:13px;color:var(--sub);margin:0 0 12px;line-height:1.6">填写你的潜水员身份，生成分享图时可选择带上，展示在图上。</p>
+    ${field('p_name','昵称 / 姓名',p.name)}
+    <div class="row2">${field('p_level','认证等级 (如 AOW)',p.level)}${field('p_agency','认证机构 (如 PADI)',p.agency)}</div>
+    ${field('p_dives','累计潜水瓶数',p.dives)}
+    <div class="acts" style="margin-top:6px"><button class="btn primary" onclick="saveProfile()">保存潜水员信息</button></div>`);
+}
+function saveProfile(){
+  store.profile={ name:document.getElementById('p_name').value.trim(), level:document.getElementById('p_level').value.trim(), agency:document.getElementById('p_agency').value.trim(), dives:document.getElementById('p_dives').value.trim() };
+  save(); toast('已保存潜水员信息');
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const nm=(data.title||'潜水好Buddy').replace(/[\\/:*?"<>|]/g,'_');
+  const dt=new Date().toISOString().slice(0,10);
+  a.href=url; a.download=`潜水好Buddy备份_${nm}_${dt}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  closeModal(); toast('已导出备份文件');
+}
+function normalizeTrip(t){
+  t=t||{};
+  return {
+    title:t.title||'未命名潜水之旅', dates:t.dates||'', loc:t.loc||'', bg:t.bg||'whale',
+    days:Array.isArray(t.days)?t.days:[],
+    stays:Array.isArray(t.stays)?t.stays:[],
+    foods:Array.isArray(t.foods)?t.foods:[],
+    mega:Array.isArray(t.mega)?t.mega:[]
+  };
+}
+function importData(file){
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const obj=JSON.parse(reader.result);
+      let s;
+      if(obj && obj.trips && Object.keys(obj.trips).length){
+        const trips={}; Object.keys(obj.trips).forEach(k=>{ trips[k]=normalizeTrip(obj.trips[k]); });
+        const cur=(obj.current&&trips[obj.current])?obj.current:Object.keys(trips)[0];
+        s={current:cur, trips, customBg:(obj.customBg&&typeof obj.customBg==='object')?obj.customBg:{}};
+      } else if(obj && (obj.title||obj.days)){ s={current:'t1', trips:{t1:normalizeTrip(obj)}, customBg:{}}; }
+      else { throw new Error('不是有效的备份文件'); }
+      if(!confirm('导入将覆盖当前所有主题与背景，确定继续？')) return;
+      store=s; data=store.trips[store.current]; save(); closeModal(); render();
+      toast('已恢复数据');
+    }catch(e){ alert('导入失败：'+e.message); }
+  };
+  reader.onerror=()=>alert('读取文件失败');
+  reader.readAsText(file);
+}
+function field(id,label,val,ph,type){
+  return `<div class="field"><label>${label}</label>${type==='textarea'
+    ? `<textarea id="${id}" placeholder="${ph||''}">${val||''}</textarea>`
+    : `<input id="${id}" value="${val||''}" placeholder="${ph||''}" ${type?('type="'+type+'"'):''}/>`}</div>`;
+}
+/* 天 */
+function openDay(){
+  openModal(`<h3>➕ 添加一天行程</h3>${field('d_date','日期（如 12.13）','')}${field('d_wd','星期','')}${field('d_title','当日主题','')}
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveDay()">保存</button></div>`);
+}
+function saveDay(){
+  const date=document.getElementById('d_date').value.trim(); if(!date){ toast('请填写日期'); return; }
+  data.days.push({date, wd:document.getElementById('d_wd').value.trim(), title:document.getElementById('d_title').value.trim()||'潜水日', open:true, dives:[]});
+  save(); closeModal(); render(); toast('已添加一天');
+}
+/* 潜点 */
+function openDive(di, vi){
+  const d=(vi!=null)?data.days[di].dives[vi]:null;
+  openModal(`<h3>🤿 ${d?'编辑':'添加'}潜点</h3>${field('v_site','潜点名称',d&&d.site)}${field('v_loc','地点',d&&d.loc)}
+    <div class="row2">${field('v_lat','纬度 (lat, 如 9.97)',d&&d.lat)}${field('v_lng','经度 (lng, 如 123.40)',d&&d.lng)}</div>
+    ${field('v_depth','最大深度 (m)',d&&d.depth,'', 'number')}${field('v_time','潜水时长 (min)',d&&d.time,'', 'number')}${field('v_buddy','潜伴',d&&d.buddy)}${field('v_temp','水温 °C',d&&d.temp,'', 'number')}${field('v_vis','能见度 (m)',d&&d.vis,'', 'number')}${field('v_note','备注',d&&d.note)}${field('v_cr','看到的大货（逗号分隔）',d?(d.creatures||[]).join(','):'鲸鲨,海龟')}
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveDive(${di},${vi==null?'null':vi})">保存</button></div>`);
+}
+function saveDive(di, vi){
+  const site=document.getElementById('v_site').value.trim(); if(!site){ toast('请填写潜点名称'); return; }
+  const cr=document.getElementById('v_cr').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const lat=parseFloat(document.getElementById('v_lat').value), lng=parseFloat(document.getElementById('v_lng').value);
+  const obj={ site, loc:document.getElementById('v_loc').value.trim(),
+    depth:document.getElementById('v_depth').value, time:document.getElementById('v_time').value,
+    buddy:document.getElementById('v_buddy').value.trim(), temp:document.getElementById('v_temp').value,
+    vis:document.getElementById('v_vis').value, note:document.getElementById('v_note').value.trim(), creatures:cr };
+  if(!isNaN(lat)&&!isNaN(lng)){ obj.lat=lat; obj.lng=lng; }
+  if(vi!=null) data.days[di].dives[vi]=obj; else data.days[di].dives.push(obj);
+  save(); closeModal(); render(); toast(vi!=null?'已更新潜点':'已记录潜点');
+}
+/* 住宿 */
+function openStay(){
+  openModal(`<h3>🏨 添加住宿</h3>${field('s_name','名称','')}${field('s_type','类型（度假村/民宿/酒店/船宿）','')}${field('s_note','备注','')}
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveStay()">保存</button></div>`);
+}
+function saveStay(){
+  const name=document.getElementById('s_name').value.trim(); if(!name){ toast('请填写名称'); return; }
+  (data.stays=data.stays||[]).push({name, type:document.getElementById('s_type').value.trim(), note:document.getElementById('s_note').value.trim()});
+  save(); closeModal(); render(); toast('已保存住宿');
+}
+/* 餐饮 */
+function openFood(){
+  openModal(`<h3>🍜 添加餐饮</h3>${field('f_name','餐厅 / 美食','')}${field('f_note','备注','')}
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveFood()">保存</button></div>`);
+}
+function saveFood(){
+  const name=document.getElementById('f_name').value.trim(); if(!name){ toast('请填写名称'); return; }
+  (data.foods=data.foods||[]).push({name, note:document.getElementById('f_note').value.trim()});
+  save(); closeModal(); render(); toast('已添加餐饮');
+}
+/* 大货 */
+function openMega(){
+  openModal(`<h3>📸 记录水下大货</h3>${field('m_emo','图标 emoji','🐠')}${field('m_nm','物种名称','')}${field('m_ct','次数 / 状态','')}${field('m_note','备注','')}
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" onclick="saveMega()">保存</button></div>`);
+}
+function saveMega(){
+  const nm=document.getElementById('m_nm').value.trim(); if(!nm){ toast('请填写物种名称'); return; }
+  (data.mega=data.mega||[]).push({emo:document.getElementById('m_emo').value.trim()||'🐠', nm, ct:document.getElementById('m_ct').value.trim(), note:document.getElementById('m_note').value.trim()});
+  save(); closeModal(); render(); toast('已记录大货');
+}
+
+/* ---------- 真实地理底图：运行时拉取海岸线 GeoJSON，Canvas 矢量绘制（离线回退示意路线） ---------- */
+let COAST=null, COAST_LOADING=false;
+function loadCoast(){
+  if(COAST||COAST_LOADING) return; COAST_LOADING=true;
+  const url='https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_110m_coastline.geojson';
+  fetch(url).then(r=>r.json()).then(g=>{ COAST=g; COAST_LOADING=false; try{drawLiveMap();}catch(e){} }).catch(()=>{ COAST_LOADING=false; });
+}
+/* Web Mercator 归一化投影（x,y ∈ [0,1]） */
+function webMerc(lng,lat){ return [ (lng+180)/360, 0.5 - Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360))/(2*Math.PI) ]; }
+/* 由一组 [lng,lat] 计算自适应投影，映射到 rect 矩形（带留白、保持比例） */
+function fitProjection(coords, rect, padFrac){
+  if(!coords.length) return null;
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+  coords.forEach(c=>{ const p=webMerc(c[0],c[1]); if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0]; if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1]; });
+  const spanX=Math.max(maxX-minX,1e-4), spanY=Math.max(maxY-minY,1e-4), pad=padFrac||0.16;
+  const iw=rect.w*(1-2*pad), ih=rect.h*(1-2*pad);
+  const s=Math.min(iw/spanX, ih/spanY);
+  // 允许被压缩的一轴适度放大（最多 2 倍），让潜点铺开、标签不挤；同时保证不超出画布
+  const scaleX=Math.min(iw/spanX, s*2), scaleY=Math.min(ih/spanY, s*2);
+  const offX=rect.x+(rect.w-spanX*scaleX)/2, offY=rect.y+(rect.h-spanY*scaleY)/2;
+  return { toXY:(lng,lat)=>{ const p=webMerc(lng,lat); return [offX+(p[0]-minX)*scaleX, offY+(p[1]-minY)*scaleY]; } };
+}
+/* 绘制海岸线（仅矢量路径，不污染 canvas，导出安全） */
+function drawCoast(ctx, rect, proj){
+  if(!COAST||!COAST.features) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(rect.x,rect.y,rect.w,rect.h); ctx.clip();
+  ctx.strokeStyle='rgba(15,111,134,.32)'; ctx.lineWidth=1.4; ctx.lineJoin='round'; ctx.lineCap='round';
+  COAST.features.forEach(f=>{ const g=f.geometry; if(!g) return;
+    const lines = g.type==='LineString'?[g.coordinates] : g.type==='MultiLineString'?g.coordinates : [];
+    lines.forEach(line=>{ ctx.beginPath();
+      line.forEach((c,i)=>{ const p=proj.toXY(c[0],c[1]); if(i===0)ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]); });
+      ctx.stroke(); }); });
+  ctx.restore();
+}
+function collectSites(){
+  const out=[];
+  data.days.forEach(d=>(d.dives||[]).forEach(v=>{ if(v.lat!=null&&v.lng!=null) out.push({name:v.site, day:d.date, lat:+v.lat, lng:+v.lng}); }));
+  return out;
+}
+/* 潜点过近时轻量散开，避免圆点互压（仅绘制层，不改数据） */
+function spreadPts(pts, minD, rect){
+  for(let it=0; it<16; it++){
+    let moved=false;
+    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+      const dx=pts[j].x-pts[i].x, dy=pts[j].y-pts[i].y, d=Math.hypot(dx,dy)||0.001;
+      if(d<minD){ const push=(minD-d)/2, ux=dx/d, uy=dy/d;
+        pts[i].x-=ux*push; pts[i].y-=uy*push; pts[j].x+=ux*push; pts[j].y+=uy*push; moved=true; }
+    }
+    if(!moved) break;
+  }
+  pts.forEach(p=>{ p.x=Math.min(Math.max(p.x,rect.x+18),rect.x+rect.w-18); p.y=Math.min(Math.max(p.y,rect.y+18),rect.y+rect.h-18); });
+  return pts;
+}
+/* 在 rect 内绘制地图面板：有经纬度→真实海岸线地图；否则→示意路线 */
+function drawMapPanel(ctx, rect, titleY){
+  ctx.save(); roundRect(ctx,rect.x,rect.y,rect.w,rect.h,28); ctx.fillStyle='rgba(255,255,255,.93)'; ctx.fill(); ctx.clip();
+  ctx.strokeStyle='rgba(15,111,134,.10)'; ctx.lineWidth=1;
+  for(let x=rect.x; x<rect.x+rect.w; x+=44){ ctx.beginPath(); ctx.moveTo(x,rect.y); ctx.lineTo(x,rect.y+rect.h); ctx.stroke(); }
+  for(let y=rect.y; y<rect.y+rect.h; y+=44){ ctx.beginPath(); ctx.moveTo(rect.x,y); ctx.lineTo(rect.x+rect.w,y); ctx.stroke(); }
+  ctx.strokeStyle='rgba(15,111,134,.4)'; ctx.fillStyle='rgba(15,111,134,.6)'; ctx.lineWidth=2;
+  const ccx=rect.x+rect.w-56, ccy=rect.y+56;
+  ctx.beginPath(); ctx.arc(ccx,ccy,26,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ccx,ccy-30); ctx.lineTo(ccx,ccy+20); ctx.stroke();
+  ctx.font='700 18px sans-serif'; ctx.fillText('N',ccx-7,ccy-30);
+  const sites=collectSites();
+  const plot=(list, real)=>{
+    const pts = real ? list.map(s=>{ const p=fitProjection(list.map(z=>[z.lng,z.lat]), rect,0.16).toXY(s.lng,s.lat); return {x:p[0],y:p[1],lab:s}; })
+                     : list.map((s,i)=>{ const n=list.length, t=n===1?0.5:i/(n-1), x=rect.x+90+t*(rect.w-180), y=rect.y+120+(0.5-0.32*Math.sin(t*Math.PI*1.6+0.6))*(rect.h-240); return {x,y,lab:s}; });
+    spreadPts(pts, 58, rect);
+    if(pts.length>1){ ctx.strokeStyle='#1b9aaa'; ctx.lineWidth=4; ctx.setLineDash([2,10]); ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+      for(let i=1;i<pts.length;i++){ const p0=pts[i-1],p1=pts[i]; ctx.quadraticCurveTo((p0.x+p1.x)/2,p0.y,p1.x,p1.y); } ctx.stroke(); ctx.setLineDash([]); }
+    ctx.textAlign='center';
+    const boxes=[];
+    const dots=pts.map(q=>({x:q.x-20,y:q.y-20,w:40,h:40}));
+    const inter=(a,b)=>!(a.x+a.w<b.x-4 || b.x+b.w<a.x-4 || a.y+a.h<b.y-6 || b.y+b.h<a.y-6);
+    for(let i=0;i<pts.length;i++){ const p=pts[i];
+      ctx.beginPath(); ctx.arc(p.x,p.y,26,0,Math.PI*2); ctx.fillStyle='#0f6f86'; ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x,p.y,26,0,Math.PI*2); ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.font='800 26px -apple-system,sans-serif'; ctx.textBaseline='middle'; ctx.fillText(String(i+1),p.x,p.y+1); ctx.textBaseline='alphabetic';
+      ctx.font='700 22px -apple-system,"PingFang SC",sans-serif';
+      let nm=p.lab.name; if(nm.length>11) nm=nm.slice(0,10)+'…';
+      const tw=ctx.measureText(nm).width, lim=rect.x+14, limr=rect.x+rect.w-14-tw;
+      const cands=[{ax:'center',dx:0,dy:54},{ax:'left',dx:38,dy:8},{ax:'right',dx:-38,dy:8},{ax:'center',dx:0,dy:-62}];
+      let bx=null, ty=null, align='center';
+      for(const c of cands){
+        const cx=(c.ax==='center')?p.x:p.x+c.dx;
+        const left=(c.ax==='center')?cx-tw/2:(c.ax==='left'?cx:cx-tw);
+        const x=Math.min(Math.max(left,lim),limr), y=p.y+c.dy;
+        if(y-26<rect.y+34 || y+34>rect.y+rect.h-8) continue;
+        const box={x,y:y-26,w:tw,h:58};
+        if(dots.some(b=>inter(box,b))) continue;
+        if(boxes.some(b=>inter(box,b))) continue;
+        bx=x; ty=y; align=c.ax; break;
+      }
+      if(bx===null){ const x=Math.min(Math.max(p.x-tw/2,lim),limr); let y=p.y+54;
+        for(let k=0;k<6;k++){ if(!boxes.some(b=>inter({x,y:y-26,w:tw,h:58},b))) break; y+=30; }
+        y=Math.max(rect.y+34, Math.min(y, rect.y+rect.h-42)); bx=x; ty=y; align='center'; }
+      boxes.push({x:bx,y:ty-26,w:tw,h:58});
+      ctx.textAlign=align;
+      const tx = align==='center' ? bx+tw/2 : (align==='left' ? bx : bx+tw);
+      ctx.fillStyle='#13202e'; ctx.fillText(nm,tx,ty);
+      ctx.fillStyle='#5b6b7b'; ctx.font='400 16px -apple-system,"PingFang SC",sans-serif'; ctx.fillText(p.lab.day,tx,ty+22);
+      ctx.font='700 22px -apple-system,"PingFang SC",sans-serif'; }
+    ctx.textAlign='left';
+  };
+  if(sites.length){ const proj=fitProjection(sites.map(s=>[s.lng,s.lat]), rect,0.16); drawCoast(ctx, rect, proj); plot(sites, true); }
+  else { const fake=[]; data.days.forEach(d=>(d.dives||[]).forEach(v=>fake.push({name:v.site, day:d.date}))); if(fake.length) plot(fake,false); else { ctx.fillStyle='#5b6b7b'; ctx.font='500 26px -apple-system,"PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.fillText('暂未记录潜点，先去添加潜水日志吧', rect.x+rect.w/2, rect.y+rect.h/2); ctx.textAlign='left'; } }
+  ctx.restore(); ctx.textAlign='left';
+  ctx.fillStyle='#fff'; ctx.font='800 30px -apple-system,"PingFang SC",sans-serif'; ctx.fillText('🗺️ 我的潜水地图', rect.x, titleY);
+  if(sites.length && COAST_LOADING){ ctx.fillStyle='rgba(255,255,255,.75)'; ctx.font='400 20px -apple-system,"PingFang SC",sans-serif'; ctx.fillText('（联网加载真实海岸线中…）', rect.x, titleY+34); }
+}
+/* 屏内实时地图预览 */
+function drawLiveMap(){
+  const cv=document.getElementById('liveMap'); if(!cv) return;
+  const ctx=cv.getContext('2d'); const W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#eef6f8'; ctx.fillRect(0,0,W,H);
+  const rect={x:8,y:8,w:W-16,h:H-16};
+  ctx.strokeStyle='rgba(15,111,134,.08)'; ctx.lineWidth=1;
+  for(let x=rect.x;x<rect.x+rect.w;x+=40){ctx.beginPath();ctx.moveTo(x,rect.y);ctx.lineTo(x,rect.y+rect.h);ctx.stroke();}
+  for(let y=rect.y;y<rect.y+rect.h;y+=40){ctx.beginPath();ctx.moveTo(rect.x,y);ctx.lineTo(rect.x+rect.w,y);ctx.stroke();}
+  const sites=collectSites();
+  if(!sites.length){ ctx.fillStyle='#5b6b7b'; ctx.font='500 16px -apple-system,"PingFang SC",sans-serif'; ctx.textAlign='center'; ctx.fillText('添加潜点时填写经纬度，即可在此生成真实地图', W/2, H/2); ctx.textAlign='left'; return; }
+  const proj=fitProjection(sites.map(s=>[s.lng,s.lat]), rect,0.16);
+  drawCoast(ctx, rect, proj);
+  const pts=sites.map(s=>{const p=proj.toXY(s.lng,s.lat);return {x:p[0],y:p[1],lab:s};});
+  spreadPts(pts, 36, rect);
+  if(pts.length>1){ ctx.strokeStyle='#1b9aaa'; ctx.lineWidth=3; ctx.setLineDash([2,8]); ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y); for(let i=1;i<pts.length;i++){const p0=pts[i-1],p1=pts[i];ctx.quadraticCurveTo((p0.x+p1.x)/2,p0.y,p1.x,p1.y);} ctx.stroke(); ctx.setLineDash([]); }
+  ctx.textAlign='center';
+  const lboxes=[];
+  const ldots=pts.map(q=>({x:q.x-11,y:q.y-11,w:22,h:22}));
+  const linter=(a,b)=>!(a.x+a.w<b.x-3 || b.x+b.w<a.x-3 || a.y+a.h<b.y-4 || b.y+b.h<a.y-4);
+  for(let i=0;i<pts.length;i++){const p=pts[i];
+    ctx.beginPath(); ctx.arc(p.x,p.y,15,0,Math.PI*2); ctx.fillStyle='#0f6f86'; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x,p.y,15,0,Math.PI*2); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='800 15px -apple-system,sans-serif'; ctx.textBaseline='middle'; ctx.fillText(String(i+1),p.x,p.y+1); ctx.textBaseline='alphabetic';
+    ctx.fillStyle='#13202e'; ctx.font='700 13px -apple-system,"PingFang SC",sans-serif';
+    let nm=(p.lab.name||'').replace(/[（(].*$/,''); if(nm.length>9)nm=nm.slice(0,8)+'…';
+    const tw=ctx.measureText(nm).width, lim=rect.x+6, limr=rect.x+rect.w-6-tw;
+    const cands=[{ax:'center',dx:0,dy:34},{ax:'left',dx:26,dy:5},{ax:'right',dx:-26,dy:5},{ax:'center',dx:0,dy:-26}];
+    let bx=null,ty=null,align='center';
+    for(const c of cands){
+      const cx=(c.ax==='center')?p.x:p.x+c.dx;
+      const left=(c.ax==='center')?cx-tw/2:(c.ax==='left'?cx:cx-tw);
+      const x=Math.min(Math.max(left,lim),limr), y=p.y+c.dy;
+      if(y-18<rect.y+4 || y+10>rect.y+rect.h-4) continue;
+      const lb={x,y:y-18,w:tw,h:26};
+      if(ldots.some(b=>linter(lb,b))) continue;
+      if(lboxes.some(b=>linter(lb,b))) continue;
+      bx=x; ty=y; align=c.ax; break;
+    }
+    if(bx===null){ const x=Math.min(Math.max(p.x-tw/2,lim),limr); let y=p.y+34;
+      for(let k=0;k<6;k++){ if(!lboxes.some(b=>linter({x,y:y-18,w:tw,h:26},b))) break; y+=18; }
+      y=Math.max(rect.y+20, Math.min(y, rect.y+rect.h-12)); bx=x; ty=y; align='center'; }
+    lboxes.push({x:bx,y:ty-18,w:tw,h:26});
+    ctx.textAlign=align;
+    const tx = align==='center' ? bx+tw/2 : (align==='left' ? bx : bx+tw);
+    ctx.fillText(nm,tx,ty);
+  }
+  ctx.textAlign='left';
+  if(COAST_LOADING){ ctx.fillStyle='#5b6b7b'; ctx.font='400 12px -apple-system,"PingFang SC",sans-serif'; ctx.fillText('（联网加载真实海岸线中…）', 12, H-10); }
+}
+/* ---------- 一键生成分享图（3:4，移动端友好） ---------- */
+const shareMask=document.getElementById('shareMask'), shareImg=document.getElementById('shareImg');
+document.getElementById('incProfile').addEventListener('change', ()=>{ if(shareMask.classList.contains('show')) generateShare(); });
+let shareDataURL=null;
+function closeShare(){ shareMask.classList.remove('show'); }
+function downloadShare(){ if(!shareDataURL) return; const a=document.createElement('a'); a.href=shareDataURL; a.download='潜水好Buddy分享图.png'; a.click(); }
+function generateShare(){
+  const inc = document.getElementById('incProfile') ? document.getElementById('incProfile').checked : false;
+  const bg=resolveBg(data.bg); const W=1080, H=1440;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d');
+  const img=new Image();
+  img.onload=()=>{ drawShare(ctx,W,H,img,bg,inc); finishShare(cv); };
+  img.onerror=()=>{ drawShare(ctx,W,H,null,bg,inc); finishShare(cv); };
+  img.src=bgImageURL(bg);
+}
+function finishShare(cv){ shareDataURL=cv.toDataURL('image/png'); shareImg.src=shareDataURL; shareMask.classList.add('show'); }
+function drawShare(ctx,W,H,img,bg,inc){
+  if(img){ ctx.drawImage(img,0,0,W,H); }
+  else { const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0e4f7a'); g.addColorStop(1,'#0a3c63'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+  let og=ctx.createLinearGradient(0,0,0,520); og.addColorStop(0,'rgba(5,15,25,.15)'); og.addColorStop(1,'rgba(5,15,25,0)'); ctx.fillStyle=og; ctx.fillRect(0,0,W,520);
+  og=ctx.createLinearGradient(0,H-480,0,H); og.addColorStop(0,'rgba(5,15,25,0)'); og.addColorStop(1,'rgba(5,15,25,.88)'); ctx.fillStyle=og; ctx.fillRect(0,H-480,W,480);
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  // creature tag
+  ctx.font='600 30px -apple-system,"PingFang SC",sans-serif'; const tw=ctx.measureText(bg.tag).width;
+  roundRect(ctx,48,60,Math.max(230,tw+56),54,27); ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fill();
+  ctx.fillStyle='#fff'; ctx.fillText(bg.tag,72,96);
+  // title
+  ctx.fillStyle='#fff'; ctx.font='800 66px -apple-system,"PingFang SC",sans-serif'; ctx.fillText(data.title,48,182);
+  ctx.font='400 30px -apple-system,"PingFang SC",sans-serif'; ctx.fillStyle='rgba(255,255,255,.92)'; ctx.fillText(data.dates,48,230);
+  ctx.font='400 24px -apple-system,"PingFang SC",sans-serif'; ctx.fillStyle='rgba(255,255,255,.8)'; ctx.fillText(data.loc,48,270);
+  // map panel（真实地理底图；离线/无经纬度时自动回退示意路线）
+  drawMapPanel(ctx, {x:48, y:326, w:W-96, h:600}, 308);
+  // stats
+  const dives=data.days.flatMap(d=>d.dives||[]); const maxD=dives.reduce((m,d)=>Math.max(m,+d.depth||0),0);
+  const cr=new Set(); dives.forEach(d=>(d.creatures||[]).forEach(c=>cr.add(c)));
+  const stats=[['潜水天数',data.days.length],['累计潜点',dives.length],['最大深度',maxD+'m'],['大货种类',cr.size]];
+  const sx=48, sy=H-300, sw=(W-96-30)/4, sh=110;
+  stats.forEach((s,i)=>{ const x=sx+i*(sw+10); roundRect(ctx,x,sy,sw,sh,18); ctx.fillStyle='rgba(255,255,255,.14)'; ctx.fill();
+    ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.font='800 44px -apple-system,sans-serif'; ctx.fillText(String(s[1]),x+sw/2,sy+58);
+    ctx.fillStyle='rgba(255,255,255,.8)'; ctx.font='400 20px -apple-system,"PingFang SC",sans-serif'; ctx.fillText(s[0],x+sw/2,sy+88); });
+  // 潜水员个人信息（可选）
+  if(inc){
+    const p=store.profile||{}; const nm=p.name||''; const sub=[];
+    if(p.level) sub.push(p.level);
+    if(p.agency) sub.push(p.agency);
+    if(p.dives) sub.push(/^\d+$/.test(p.dives)?(p.dives+' 瓶'):p.dives);
+    if(nm){
+      ctx.textAlign='left';
+      ctx.fillStyle='#fff'; ctx.font='700 30px -apple-system,"PingFang SC",sans-serif'; ctx.fillText('🤿 '+nm, 48, H-118);
+      if(sub.length){ ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font='400 22px -apple-system,"PingFang SC",sans-serif'; ctx.fillText(sub.join(' · '), 48, H-86); }
+    }
+  }
+  ctx.textAlign='left';
+  ctx.fillStyle='rgba(255,255,255,.95)'; ctx.font='700 26px -apple-system,"PingFang SC",sans-serif'; ctx.fillText('🌊 潜水好Buddy', 48, H-70);
+  ctx.fillStyle='rgba(255,255,255,.6)'; ctx.font='400 20px -apple-system,"PingFang SC",sans-serif'; ctx.textAlign='right'; ctx.fillText('WorkBuddy 一键生成 · 旅行不操心', W-48, H-70); ctx.textAlign='left';
+}
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+/* ---------- toast ---------- */
+let toastTimer; function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1800); }
+
+/* ---------- 使用说明页 ---------- */
+/* 作者小红书信息（要改粉丝数/主页链接，改这一处即可） */
+const SOCIAL={ name:'盛禾大威', id:'103641833', fans:'1621', url:'https://xhslink.cn/o/7M6smTC7xdQ' };
+const XHS_QR='data:image/png;base64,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';
+function renderSocial(){
+  document.getElementById('xhsName').textContent=SOCIAL.name;
+  document.getElementById('xhsId').textContent=SOCIAL.id;
+  document.getElementById('xhsFans').textContent=SOCIAL.fans;
+  document.getElementById('xhsGo').href=SOCIAL.url;
+  document.getElementById('xhsQr').src=XHS_QR;
+}
+function copyXhs(){
+  const t=SOCIAL.url;
+  const fb=()=>{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:-1000px;opacity:0'; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0,99999);
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+    document.body.removeChild(ta);
+    if(ok) toast('已复制小红书主页链接'); else prompt('长按复制我的小红书主页链接：', t); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast('已复制小红书主页链接')).catch(fb);
+  } else fb();
+}
+function openHelp(){ renderSocial(); document.getElementById('helpMask').classList.add('show'); }
+function closeHelp(){ document.getElementById('helpMask').classList.remove('show'); }
+document.getElementById('helpMask').addEventListener('click',(e)=>{ if(e.target===e.currentTarget) closeHelp(); });
+
+/* ---------- init ---------- */
+render();
+loadCoast();   // 联网拉取真实海岸线；失败/离线则地图上自动回退示意路线
+</script>
+</body>
+</html>
